@@ -91,6 +91,16 @@ set -e
 if [ "$1" = configure ]; then
     python3 -m compileall -q /usr/share/sk-notes >/dev/null 2>&1 || true
     sh /usr/lib/skai/skai-memory-setup || true   # group 'skai', SKAI_ Memory vault, sudo rule
+    # The user who installs the package (sudo apt / a graphical installer) joins 'skai', so that user's SKAI
+    # apps can write SKAI_ Memory. The new group counts from the next login.
+    u="${SUDO_USER:-}"
+    if [ -z "$u" ] && [ -n "${PKEXEC_UID:-}" ]; then u=$(getent passwd "$PKEXEC_UID" | cut -d: -f1); fi
+    if [ -n "$u" ] && [ "$u" != root ] && getent group skai >/dev/null && id "$u" >/dev/null 2>&1; then
+        if id -nG "$u" | tr ' ' '\n' | grep -qx skai; then :
+        elif usermod -aG skai "$u"; then
+            echo "sk-notes: $u added to the group 'skai'. Log out and back in: then SKAI apps can write SKAI_ Memory."
+        fi
+    fi
 fi
 SH
 cat > "$STAGE/DEBIAN/prerm" <<'SH'

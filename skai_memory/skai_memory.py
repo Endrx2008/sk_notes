@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """skai_memory - the shared Markdown memory of SKAI (single file, standard library only).
 
 Import it from anything that runs Python 3: scripts, LibreOffice .oxt, sk_notes, SKAI itself.

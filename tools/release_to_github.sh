@@ -18,7 +18,7 @@ gh auth status -h github.com >/dev/null 2>&1 && LOGGED_IN_BEFORE=1
 # shellcheck disable=SC2086
 gh release create "v$VERSION" $FILES --repo "$OWNER/$REPO" --target main \
     --title "sk_notes $VERSION" \
-    --notes "Debian package (sudo apt install ./sk-notes_${VERSION}_all.deb) and Arch files (PKGBUILD + source tarball + sk-notes.install: makepkg -si). Includes SKAI_ Memory. After installing: sudo usermod -aG skai <user>."
+    --notes "Debian package (sudo apt install ./sk-notes_${VERSION}_all.deb) and Arch files (PKGBUILD + source tarball + sk-notes.install: makepkg -si). Includes SKAI_ Memory. The user who installs it joins the group skai (log out and back in); other users: sudo usermod -aG skai <user>."
 echo "done: https://github.com/$OWNER/$REPO/releases/tag/v$VERSION" >&2
 
 if [ "$LOGGED_IN_BEFORE" = 0 ]; then

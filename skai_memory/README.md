@@ -32,7 +32,7 @@ Files are root-owned 0644: everybody reads, nobody else writes. Changes go throu
 * `--manual` (sk_notes editor): sudo asks the password; the app first asks the user's consent.
 It refuses paths outside the vault, `..`, symlinks, non-`.md` files and notes over 256 KB, and logs to `.audit.log`.
 
-Install: the sk-notes package does it; from a checkout `sudo sh install.sh`, then `sudo usermod -aG skai <user>`.
+Install: the sk-notes package does it (and adds the user who installs it to the group `skai`); from a checkout `sudo sh install.sh`, then `sudo usermod -aG skai <user>`.
 In sk_notes just open `/var/lib/skai/SKAI_ Memory` as a vault: it is shown read-only with an "Unlock editing" bar.
 
 Tests: `python3 -m unittest discover -s tests`.
