@@ -1,7 +1,7 @@
 # sk_notes for Android
 
 The workspace of the desktop app (`../sk_notes/web/src`, unchanged) packaged as an APK, for phones
-and tablets with Android 8.0 or newer.
+and tablets with Android 8.0 or newer. *Italiano: [README.it.md](README.it.md).*
 
 - **Page** – the desktop workspace plus `web/src/mobile/` (drawers, bottom bar, editing toolbar,
   touch for the graph and the canvas, folder browser, SKAI and plugin settings for a phone).

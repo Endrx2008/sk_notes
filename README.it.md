@@ -53,7 +53,7 @@ ortografico con le lingue scaricate solo quando le scegli e un avviso quando su 
 più recente. Telefoni e tablet hanno la stessa disposizione (quella del telefono). I promemoria suonano
 come notifiche del telefono; widget per la schermata Home: cose da fare, una nota (la lista della
 spesa…), il grafo. Compilazione, firma,
-test e differenze del telefono: [android/README.md](android/README.md) (in inglese).
+test e differenze del telefono: [android/README.it.md](android/README.it.md).
 
 ```sh
 npm ci && sh android/build.sh   # → android/dist/sk_notes-1.3.2.apk
@@ -88,6 +88,14 @@ cd dist && makepkg -si
 `sh tools/build_deb.sh` crea `dist/sk-notes_<versione>_all.deb`; `sh tools/build_tarball.sh`
 crea il tarball sorgente e il PKGBUILD per Arch. Entrambi includono il front-end web già
 compilato: chi installa non ha bisogno di Node.js.
+
+## Aggiornamenti
+
+Sul PC sk_notes si installa da un pacchetto (.deb o Arch, vedi sopra). Una copia arrivata con Skorpion OS
+potrebbe non essere l'ultima versione: gli aggiornamenti arrivano in Skorpion OS con la versione
+successiva, e puoi anche installare tu il pacchetto più recente dall'[ultima
+release](https://github.com/Endrx2008/sk_notes/releases/latest) in qualsiasi momento. L'app Android si
+aggiorna da sola: a ogni avvio controlla se su GitHub c'è una release più nuova e propone di installarla.
 
 ## Link (`sknotes://`)
 

@@ -85,6 +85,14 @@ cd dist && makepkg -si
 builds the Arch source tarball and PKGBUILD. Both include the built web front-end, so end users
 never need Node.js.
 
+## Updates
+
+On the PC sk_notes comes as a package (.deb or Arch, see above). A copy that comes with Skorpion OS may
+not be the latest version: the updates reach Skorpion OS with its next version, and you can also install
+the newest package from the [latest release](https://github.com/Endrx2008/sk_notes/releases/latest)
+yourself at any time. The Android app updates itself: at every start it checks whether a newer release
+is on GitHub and offers to install it.
+
 ## Links (`sknotes://`)
 
 The packages register sk_notes for `sknotes://` links, e.g. from a launcher or a script:

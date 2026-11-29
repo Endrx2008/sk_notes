@@ -1,6 +1,6 @@
 # skai_memory — SKAI's shared Markdown memory
 
-One vault, `/var/lib/skai/SKAI_ Memory`, read by SKAI and by every app/plugin that makes her up.
+One vault, `/var/lib/skai/SKAI_ Memory`, read by SKAI and by every app/plugin that makes her up. *Italiano: [README.it.md](README.it.md).*
 
 ```
 SKAI_ Memory/
