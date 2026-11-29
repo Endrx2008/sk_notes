@@ -12,6 +12,8 @@ import { ButtonComponent, Menu } from '../ui/kit.js';
 import { confirmDiff, buildIndex } from './skai.js';
 import { memoryTurn } from './memory-chat.js';
 
+let memoryWarned = false;  // "not saved in SKAI_ Memory" is said once per session
+
 export class SkaiView extends ItemView {
   constructor(leaf) {
     super(leaf);
@@ -205,8 +207,18 @@ export class SkaiView extends ItemView {
     if (answer) {
       this.history.push({ role: 'user', content: q }, { role: 'assistant', content: answer });
       this.conversation ||= window.moment().format('YYYY-MM-DD HH:mm');
-      call('ai.remember', { question: q, answer, sources: sources.map((h) => h.path), conversation: this.conversation }).catch(() => {});
+      call('ai.remember', { question: q, answer, sources: sources.map((h) => h.path), conversation: this.conversation })
+        .then((r) => this._memoryNotSaved(r))
+        .catch(() => {});
     }
+  }
+
+  /** The exchange could not be kept in SKAI_ Memory: say why and how to fix it, once per session. */
+  _memoryNotSaved(r) {
+    if (!r || r.saved || !r.reason || memoryWarned) return;
+    memoryWarned = true;
+    this.messagesEl.createDiv({ cls: 'skai-memory-note', text: t('skai.memory-not-saved', { reason: r.reason }) });
+    this.messagesEl.scrollTop = this.messagesEl.scrollHeight;
   }
 
   _insertButton(b, text) {

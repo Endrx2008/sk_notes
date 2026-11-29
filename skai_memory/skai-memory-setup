@@ -1,7 +1,7 @@
 #!/bin/sh
 # Prepare SKAI_ Memory on this machine (idempotent; run as root by the package and by install.sh):
 # group 'skai', the vault with its first notes, and the sudo rule that lets members of 'skai' run
-# the write helper (exactly "--skai") without a password. Never adds users to the group.
+# the write helper (exactly "--skai") without a password. Users join the group through skai-memory-users.
 # SKAI_ROOT=<dir> runs it inside a staging tree (tests, image builds).
 set -eu
 R=${SKAI_ROOT:-}
@@ -45,4 +45,4 @@ printf '%%skai ALL=(root) NOPASSWD: %s/skai-memory-write --skai\n' "$LIB" > "$tm
 if command -v visudo >/dev/null 2>&1; then visudo -cf "$tmp" >/dev/null || { rm -f "$tmp"; echo "sudoers rule rejected" >&2; exit 1; }; fi
 install -m 0440 "$tmp" "$R/etc/sudoers.d/skai-memory"
 rm -f "$tmp"
-echo "SKAI_ Memory ready. To let a user's apps write: sudo usermod -aG skai <user>  (then log in again)"
+echo "SKAI_ Memory ready. Accounts join the group skai through skai-memory-users (then log in again)."

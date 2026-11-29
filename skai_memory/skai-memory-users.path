@@ -1,0 +1,10 @@
+[Unit]
+Description=SKAI_ Memory: watch for new user accounts
+
+[Path]
+# /etc/passwd changes when an account is created (installer, system settings, adduser, useradd)
+PathChanged=/etc/passwd
+Unit=skai-memory-users.service
+
+[Install]
+WantedBy=multi-user.target

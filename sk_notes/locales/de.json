@@ -818,6 +818,7 @@
  "skai.memory": "Gemeinsames SKAI-Gedächtnis",
  "skai.memory-on": "Verbunden.",
  "skai.memory-off": "Auf diesem System noch nicht verfügbar. sk_notes nutzt es automatisch, sobald SKAI es bereitstellt.",
+ "skai.memory-not-saved": "Dieser Austausch wurde nicht in SKAI_ Memory gespeichert: {reason}. (Details: skai-memory check im Terminal ausführen.)",
  "skai.model-note": "SKAI ändert eine Notiz nie ohne Ihre Bestätigung und zeigt die Änderungen immer vorher an.",
  "error.permission-denied": "Zugriff verweigert: sk_notes kann dort nicht lesen oder schreiben.",
  "error.read-only": "Diese Datei oder dieser Ordner ist schreibgeschützt.",

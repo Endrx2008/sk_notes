@@ -331,6 +331,39 @@ class Memory:
             raise MemoryError_((r.stderr or r.stdout or "write refused").strip())
 
 
+def check(root: str | os.PathLike | None = None) -> list[tuple[bool, str, str]]:
+    """Can this user's SKAI apps read and write SKAI_ Memory? [(ok, what, fix or detail)], in order."""
+    import getpass
+    import grp
+    import shutil
+    user = getpass.getuser()
+    vault = Path(root or os.environ.get("SKAI_MEMORY_DIR") or DEFAULT_DIR)
+    out = []
+    out.append((vault.is_dir() and os.access(vault, os.R_OK | os.X_OK), f"vault {vault}",
+                "missing or unreadable. Fix: install sk-notes, or sudo sh /usr/lib/skai/skai-memory-setup"))
+    out.append((os.access(WRITE_HELPER, os.X_OK), f"write helper {WRITE_HELPER}",
+                "missing. Fix: install the sk-notes package"))
+    has_sudo = shutil.which("sudo") is not None
+    out.append((has_sudo, "sudo installed", "Fix: as root, apt install sudo"))
+    try:
+        group = grp.getgrnam("skai")
+    except KeyError:
+        group = None
+    out.append((group is not None, "group 'skai' exists", "Fix: sudo sh /usr/lib/skai/skai-memory-setup"))
+    if group is not None:
+        member = user in group.gr_mem or os.getgid() == group.gr_gid
+        out.append((member, f"{user} is in the group 'skai'",
+                    f"Fix: sudo usermod -aG skai {user}, then log out and log back in"))
+        active = group.gr_gid in os.getgroups()
+        out.append((active, "the group 'skai' is active in this session",
+                    "Fix: log out and log back in" if member else "comes with the fix above"))
+        if has_sudo and active:
+            r = subprocess.run(["sudo", "-n", "-l", WRITE_HELPER, "--skai"], capture_output=True, text=True)
+            out.append((r.returncode == 0, "sudo lets SKAI apps write without a password",
+                        "the rule /etc/sudoers.d/skai-memory is missing. Fix: sudo sh /usr/lib/skai/skai-memory-setup"))
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     a = argv if argv is not None else sys.argv[1:]
     m = Memory(os.environ.get("SKAI_APP") or None)
@@ -345,8 +378,16 @@ def main(argv: list[str] | None = None) -> int:
             print(m.read(a[1]))
         elif a[:1] == ["remember"] and len(a) >= 3:
             print(m.remember(a[1], " ".join(a[2:])))
+        elif a[:1] == ["check"]:
+            rows = check()
+            for ok, what, fix in rows:
+                print(f"{'OK  ' if ok else 'FAIL'}  {what}" + ("" if ok else f"\n      {fix}"))
+            bad = [r for r in rows if not r[0]]
+            print("SKAI_ Memory: everything is fine." if not bad else f"SKAI_ Memory: {len(bad)} problem(s), see above.")
+            return 1 if bad else 0
         else:
-            print("usage: skai_memory.py search <words> [--app NAME] | graph | read <path.md> | remember <chat> <text>   (set SKAI_APP=<your-app>)")
+            print("usage: skai_memory.py search <words> [--app NAME] | graph | read <path.md> | remember <chat> <text> | check"
+                  "   (set SKAI_APP=<your-app>)")
             return 2
     except MemoryError_ as e:
         print(f"skai_memory: {e}", file=sys.stderr)

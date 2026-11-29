@@ -41,7 +41,7 @@ sk_notes non è affiliato con Obsidian o Dynalist Inc. Licenza: vedi [sotto](#li
 
 ## SKAI_ Memory
 
-Il pacchetto installa anche la memoria Markdown condivisa di SKAI (`/var/lib/skai/SKAI_ Memory`, vedi `skai_memory/README.md`): ogni app e plugin SKAI si identifica tramite la libreria `skai_memory`, tiene le proprie note in `plugins/<app>/` e può leggere tutte le altre. L'utente che installa il pacchetto viene aggiunto al gruppo `skai`, così le sue app SKAI possono scrivere (prima esci e rientra nella sessione); per un altro utente: `sudo usermod -aG skai <utente>`.
+Il pacchetto installa anche la memoria Markdown condivisa di SKAI (`/var/lib/skai/SKAI_ Memory`, vedi `skai_memory/README.md`): ogni app e plugin SKAI si identifica tramite la libreria `skai_memory`, tiene le proprie note in `plugins/<app>/` e può leggere tutte le altre. Ogni account di una persona viene messo nel gruppo `skai`, sia quelli presenti all'installazione sia ogni account creato dopo (`skai-memory-users`, eseguito all'avvio e ogni volta che si crea un account), così le app SKAI di ogni utente possono scrivere; il gruppo nuovo vale dal login successivo. `skai-memory check` in un terminale dice se le app di questo utente possono scrivere e, se no, cosa fare.
 
 Sul PC sk_notes apre SKAI_ Memory come una finestra sulla memoria, non come un quaderno: il grafo al centro, i file a sinistra e SKAI a destra, che legge e cambia la memoria quando glielo chiedi a parole (ogni modifica viene mostrata prima; nessuna password di sudo). Niente Home, niente strumenti per prendere appunti, niente riquadri o finestre, niente impostazioni: l'aspetto dell'interfaccia è lo stesso in tutti i vault del computer. Git carica soltanto la memoria; la cronologia delle versioni resta.
 

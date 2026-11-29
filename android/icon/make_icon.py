@@ -79,6 +79,10 @@ whole = svg(f'<rect width="432" height="432" rx="96" fill="{BG}"/><rect x="6" y=
 (HERE / "monochrome.svg").write_text(monochrome, encoding="utf-8")
 (HERE / "sk_notes.svg").write_text(whole, encoding="utf-8")
 (WEB / "logo.svg").write_text(whole, encoding="utf-8")
+# the desktop app uses the same icon everywhere (window, .desktop, packages, Home)
+DESKTOP_WEB = HERE.parent.parent / "sk_notes" / "web"
+for name in ("logo.svg", "logo-home.svg"):
+    (DESKTOP_WEB / name).write_text(whole, encoding="utf-8")
 
 
 def render(src, dest, px):

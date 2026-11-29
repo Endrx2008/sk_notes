@@ -818,6 +818,7 @@
  "skai.memory": "Memória compartilhada do SKAI",
  "skai.memory-on": "Conectada.",
  "skai.memory-off": "Ainda não disponível neste sistema. O sk_notes a usará automaticamente quando o SKAI a oferecer.",
+ "skai.memory-not-saved": "Esta troca não foi guardada na SKAI_ Memory: {reason}. (Para detalhes, execute skai-memory check num terminal.)",
  "skai.model-note": "O SKAI nunca altera uma nota sem a sua confirmação e sempre mostra as alterações antes.",
  "error.permission-denied": "Permissão negada: o sk_notes não pode ler nem escrever aí.",
  "error.read-only": "Este ficheiro ou pasta é só de leitura.",

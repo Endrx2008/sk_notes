@@ -1,0 +1,24 @@
+#!/bin/sh
+# Copyright (C) 2026 Enrico Miot (EndrX)
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Put every person's account in the group 'skai', so the SKAI apps of every user can write SKAI_ Memory.
+# A person's account = UID between UID_MIN and UID_MAX of /etc/login.defs and a real login shell.
+# Run as root by the package, at boot (skai-memory-users.service, before the login screen) and whenever
+# /etc/passwd changes, that is when an account is created (skai-memory-users.path): it covers accounts made
+# by the installer, the system settings, adduser or useradd. A new group counts from the next login.
+set -eu
+DEFS=${SKAI_LOGIN_DEFS:-/etc/login.defs}
+getent group skai >/dev/null || exit 0      # sk-notes' skai-memory-setup creates it
+min=$(awk '$1 == "UID_MIN" {print $2}' "$DEFS" 2>/dev/null || true)
+max=$(awk '$1 == "UID_MAX" {print $2}' "$DEFS" 2>/dev/null || true)
+min=${min:-1000}
+max=${max:-60000}
+getent passwd | while IFS=: read -r name _ uid _ _ _ shell; do
+    case "$uid" in ''|*[!0-9]*) continue ;; esac
+    [ "$uid" -ge "$min" ] && [ "$uid" -le "$max" ] || continue
+    case "$shell" in ''|*/nologin|*/false|*/sync) continue ;; esac
+    if id -nG "$name" 2>/dev/null | tr ' ' '\n' | grep -qx skai; then continue; fi
+    if usermod -aG skai "$name"; then
+        echo "skai-memory-users: $name added to the group 'skai' (SKAI apps can write SKAI_ Memory from the next login)"
+    fi
+done

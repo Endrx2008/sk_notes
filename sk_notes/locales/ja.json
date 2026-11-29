@@ -818,6 +818,7 @@
  "skai.memory": "SKAI 共有メモリ",
  "skai.memory-on": "接続済み。",
  "skai.memory-off": "このシステムではまだ利用できません。SKAI が提供し次第、sk_notes が自動で使います。",
+ "skai.memory-not-saved": "このやり取りは SKAI_ Memory に保存されませんでした: {reason}。（詳細はターミナルで skai-memory check を実行してください。）",
  "skai.model-note": "SKAI はあなたの確認なしにノートを変更することはなく、必ず先に変更内容を表示します。",
  "error.permission-denied": "アクセスが拒否されました。sk_notes はそこを読み書きできません。",
  "error.read-only": "このファイルまたはフォルダーは読み取り専用です。",

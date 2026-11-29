@@ -5,6 +5,7 @@ installed chat model with the most parameters. Standard library only."""
 from __future__ import annotations
 
 import json
+import logging
 import socket
 import re
 import threading
@@ -16,6 +17,8 @@ from ..app.config import read_suite_ollama
 LIST_TIMEOUT = 4
 MAX_LINE = 4 * 1024 * 1024  # one streamed JSON line
 INACTIVITY_TIMEOUT = 600  # seconds without a streamed token before giving up
+
+log = logging.getLogger(__name__)
 
 
 def abort(cancel: threading.Event) -> None:
@@ -49,6 +52,7 @@ def parameter_count(size: str) -> float:
 class Ollama:
     def __init__(self):
         self._caps: dict[str, list] = {}
+        self._missing_logged: str | None = None  # configured model reported missing (log it once)
         self._models: list[dict] | None = None
         self._models_ts = 0.0
         self.lock = threading.Lock()
@@ -119,11 +123,19 @@ class Ollama:
         return caps
 
     def chat_model(self) -> str:
-        """Model the suite settings name, else the biggest installed chat model."""
+        """Model the suite settings name when it is installed, else the biggest installed chat model.
+        (SKAI Manager writes the name; a model removed later with 'ollama rm', or missing on a remote PC,
+        must not leave SKAI asking for a model that is not there.)"""
         configured = self.config()[1]
+        models = self.models()
         if configured:
-            return configured
-        chat = [m for m in self.models() if "completion" in m["capabilities"] or "embedding" not in m["capabilities"]]
+            names = {m["name"] for m in models}
+            if configured in names or f"{configured}:latest" in names:
+                return configured
+            if self._missing_logged != configured:
+                self._missing_logged = configured
+                log.warning("model %r of the suite settings is not installed: using the biggest one", configured)
+        chat = [m for m in models if "completion" in m["capabilities"] or "embedding" not in m["capabilities"]]
         if not chat:
             raise OllamaError("no_model")
         return max(chat, key=lambda m: parameter_count(m["parameter_size"]))["name"]

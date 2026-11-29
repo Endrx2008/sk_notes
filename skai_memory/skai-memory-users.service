@@ -1,0 +1,13 @@
+[Unit]
+Description=SKAI_ Memory: put every user account in the group skai
+Documentation=file:///usr/share/doc/sk-notes/README.skai-memory.md
+# before anybody logs in, so an account made by the installer has the group at its first login
+Before=systemd-user-sessions.service display-manager.service
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/skai/skai-memory-users
+
+[Install]
+WantedBy=multi-user.target

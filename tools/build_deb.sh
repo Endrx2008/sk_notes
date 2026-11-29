@@ -30,7 +30,9 @@ find "$APPDIR" -type f -exec chmod 644 {} +
 
 # SKAI_ Memory: shared Markdown memory (library, JS twin, write helper, first-run setup)
 install -d -m 755 "$STAGE/usr/lib/skai" "$STAGE/usr/lib/python3/dist-packages"
-install -m 755 skai_memory/skai-memory-write skai_memory/skai-memory-setup "$STAGE/usr/lib/skai/"
+install -m 755 skai_memory/skai-memory-write skai_memory/skai-memory-setup skai_memory/skai-memory-users "$STAGE/usr/lib/skai/"
+install -d -m 755 "$STAGE/usr/lib/systemd/system"
+install -m 644 skai_memory/skai-memory-users.service skai_memory/skai-memory-users.path "$STAGE/usr/lib/systemd/system/"
 install -m 755 skai_memory/skai_memory.py "$STAGE/usr/lib/skai/"
 install -m 644 skai_memory/skai_memory_bridge.py "$STAGE/usr/lib/skai/"
 install -m 644 skai_memory/skai_memory.js "$STAGE/usr/lib/skai/"
@@ -91,15 +93,13 @@ set -e
 if [ "$1" = configure ]; then
     python3 -m compileall -q /usr/share/sk-notes >/dev/null 2>&1 || true
     sh /usr/lib/skai/skai-memory-setup || true   # group 'skai', SKAI_ Memory vault, sudo rule
-    # The user who installs the package (sudo apt / a graphical installer) joins 'skai', so that user's SKAI
-    # apps can write SKAI_ Memory. The new group counts from the next login.
-    u="${SUDO_USER:-}"
-    if [ -z "$u" ] && [ -n "${PKEXEC_UID:-}" ]; then u=$(getent passwd "$PKEXEC_UID" | cut -d: -f1); fi
-    if [ -n "$u" ] && [ "$u" != root ] && getent group skai >/dev/null && id "$u" >/dev/null 2>&1; then
-        if id -nG "$u" | tr ' ' '\n' | grep -qx skai; then :
-        elif usermod -aG skai "$u"; then
-            echo "sk-notes: $u added to the group 'skai'. Log out and back in: then SKAI apps can write SKAI_ Memory."
-        fi
+    # Every person's account joins 'skai' (SKAI apps may write SKAI_ Memory): the ones there now, and every
+    # account created later (skai-memory-users.path, plus a pass at each boot before the login screen).
+    sh /usr/lib/skai/skai-memory-users || true
+    systemctl enable skai-memory-users.service skai-memory-users.path >/dev/null 2>&1 || true
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload >/dev/null 2>&1 || true
+        systemctl start skai-memory-users.path >/dev/null 2>&1 || true
     fi
 fi
 SH
@@ -107,6 +107,9 @@ cat > "$STAGE/DEBIAN/prerm" <<'SH'
 #!/bin/sh
 set -e
 find /usr/share/sk-notes -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null || true
+if [ "$1" = remove ]; then
+    systemctl disable --now skai-memory-users.path skai-memory-users.service >/dev/null 2>&1 || true
+fi
 SH
 cat > "$STAGE/DEBIAN/postrm" <<'SH'
 #!/bin/sh

@@ -818,6 +818,7 @@
  "skai.memory": "Shared SKAI memory",
  "skai.memory-on": "Connected.",
  "skai.memory-off": "Not available yet on this system. sk_notes will use it automatically when SKAI provides it.",
+ "skai.memory-not-saved": "This exchange was not saved in SKAI_ Memory: {reason}. (Run skai-memory check in a terminal for details.)",
  "skai.model-note": "SKAI never changes a note without your confirmation, and always shows the changes first.",
  "error.permission-denied": "Permission denied: sk_notes cannot write or read there.",
  "error.read-only": "This file or folder is read-only.",
