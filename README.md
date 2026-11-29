@@ -2,13 +2,13 @@
 
 Notes and knowledge base for [Skorpion OS](https://github.com/Endrx2008/skorpion_os): a folder of Markdown files on your computer,
 linked notes, graph, canvas, database views, community plugins, and **SKAI**, the local AI
-of Skorpion OS — all offline. *Italiano: [README.it.md](README.it.md).*
+of Skorpion OS, all offline. *Italiano: [README.it.md](README.it.md).*
 
 - **Your files, your computer.** A vault is a normal folder of `.md` files. No account, no
   telemetry. The network is used only for the local SKAI service (Ollama) and for what you ask: Git sync, and the community directories of plugins, themes and templates. sk_notes for Android also asks GitHub, at start, whether a newer release exists (one anonymous request to the public API), and downloads spell-check dictionaries only when you choose a language.
 - **Familiar.** If you used another Markdown knowledge-base app, panels, menus and shortcuts
   are where you expect them; an existing vault opens as it is, and a wizard offers to import
-  its settings (read-only — the original files are never changed).
+  its settings (read-only: the original files are never changed).
 - **Light.** Python 3 + Qt; search answers in under 100 ms on 10,000 notes.
 
 sk_notes is not affiliated with Obsidian or Dynalist Inc. License: see [below](#license).
@@ -20,9 +20,9 @@ sk_notes is not affiliated with Obsidian or Dynalist Inc. License: see [below](#
 | Vault | open/create/switch vaults, file explorer with sorting, drag & drop, several files at once (Ctrl/Shift+click: rename one after the other, move, delete), rename (links are updated automatically), system trash or `.trash`, a trash of the vault (menu of the settings wheel: what was deleted in the last three months, put back or deleted for good; older files go by themselves), file recovery and version history |
 | Editor | Live Preview and Source mode, Reading view, syntax highlighting, tasks, tables, code blocks, math (KaTeX), callouts, footnotes, highlights, comments, multiple cursors, folding, find & replace in the note (count of matches, flags *Whole word* and *Match case*), slash commands, text colour (kept as `<span style="color:…">` in the Markdown, read by any app) |
 | Links | `[[wikilinks]]` with autocomplete, aliases, heading and block links, embeds of notes, sections, images, audio, video and PDF, backlinks and unlinked mentions, outgoing links, page preview |
-| Reminders | a line flagged with a date and a time — `- [ ] study chapter 3 (@2026-11-28 15:00)`, the Obsidian *Reminder* form — calls you at that time (a desktop notification while sk_notes is open; on Android a phone notification also with the app closed); the clock button sets one, *To do* on Home (with the views) lists them all (late, today, later), ticking the task ends it |
+| Reminders | a line flagged with a date and a time (`- [ ] study chapter 3 (@2026-11-28 15:00)`, the Obsidian *Reminder* form) calls you at that time (a desktop notification while sk_notes is open; on Android a phone notification also with the app closed); the clock button sets one, *To do* on Home (with the views) lists them all (late, today, later), ticking the task ends it |
 | Search | full-text index with `file:`, `path:`, `tag:`, `line:()`, `section:()`, `task-todo:`, `[property:value]`, `OR`, `-`, regex…; the Search tab (magnifier) has the flag *Whole word*; the file list in the main area (Android's list view) searches the file names |
-| Home | an empty tab is Home, as in sk_notes for Android: the logo with the name of the open vault, recent notes in one row, create (note — with a calendar button for today's note —, canvas, and a smaller bar for a note from a template), view (graph, database of the vault — a view, no file is made; the file list is always in the left sidebar); every tile is a command with a shortcut (Settings → Hotkeys) shown on the tile — note Ctrl+N, canvas Ctrl+C when there is nothing to copy; arrows and Enter work on Home. The left ribbon hides while only Home is on screen. The "+" of the tabs shows two bubbles (note, canvas) to click, or press and pull towards one |
+| Home | an empty tab is Home, as in sk_notes for Android: the logo with the name of the open vault, recent notes in one row, create (note, with a calendar button for today's note; canvas, and a smaller bar for a note from a template), view (graph, database of the vault, which is only a view and makes no file; the file list is always in the left sidebar); every tile is a command with a shortcut (Settings → Hotkeys) shown on the tile (note Ctrl+N, canvas Ctrl+C when there is nothing to copy); arrows and Enter work on Home. The left ribbon hides while only Home is on screen. The "+" of the tabs shows two bubbles (note, canvas) to click, or press and pull towards one |
 | Panes | the "new pane on the right" button in every pane's header (or Ctrl+Alt+D) adds a pane at the right edge, all the same width, with the last note used that is not on screen (or Home). Panes move like windows inside the window, never pulled out: drag a tab by its name and let go on the half of a pane where it should go (left, right, top, bottom), in its middle to join its tabs, on a tab bar to sit among those tabs; drag the empty part of a tab bar to move the whole pane; Escape cancels. A file of the list dropped on an edge of a pane opens beside. Closing the last note of a pane closes the pane and the others share its room |
 | Navigation | quick switcher, command palette, nested tags, outline, bookmarks, tabs, split panes, saved layouts, pop-out windows |
 | Graph | global and local graph, filters, color groups, forces; the dots stay where they were when the graph opens again; right click (on a phone a long press) chooses dots and shows a pencil: colour and size for all of them (both remembered; a theme never changes a colour the user picked), or move their notes to the trash; a long press (right click) on an empty spot makes a new note or canvas there; canvases are squares with an arrow to each note put on them (setting *Canvases*, on by default); optional: notes moved by themselves into folders like a tree under their mother notes (Settings → Files and links) |
@@ -33,14 +33,14 @@ sk_notes is not affiliated with Obsidian or Dynalist Inc. License: see [below](#
 | Sync & publish (optional) | sync with **GitHub, GitLab or any Git server** with a name and a token: commit, pull and push by themselves, merges without conflict markers (the other version is kept beside the note); the same vault opens in sk_notes for Android, Obsidian with its Git plugin, Foam or Tolaria. Git by hand and Syncthing status; static website generated locally |
 | Encryption (optional) | a whole vault as one encrypted file (`.skvault`, AES-256-GCM, password + recovery code), made new or from an existing vault and back; locks by itself after the time chosen; the same file opens in sk_notes for Android |
 | Plugins & themes | native sk_notes API with explicit permissions, and a compatibility layer for community plugins ([compatibility table](docs/compatibility.md)); the public directories of community plugins, themes and note templates browsed and installed in one click; the Anna.g_3 theme included |
-| SKAI | questions about the open note or the whole vault (local embedding index), summaries, tag and link suggestions, proofreading and rewriting — streamed, cancellable, and never applied without your confirmation (diff first). On the PC, SKAI's scorpion lives in a small house on the graph: it walks to the notes SKAI reads (with a beam), edits, creates or links, and sleeps when there is nothing to do — in SKAI_ Memory it shows what every SKAI app does with the memory |
+| SKAI | questions about the open note or the whole vault (local embedding index), summaries, tag and link suggestions, proofreading and rewriting: streamed, cancellable, and never applied without your confirmation (diff first). On the PC, SKAI's scorpion lives in a small house on the graph: it walks to the notes SKAI reads (with a beam), edits, creates or links, and sleeps when there is nothing to do; in SKAI_ Memory it shows what every SKAI app does with the memory |
 | Languages | English, Italiano, Español, Français, Deutsch, Português, Русский, 简体中文, 日本語 |
 
 ## SKAI_ Memory
 
 The package also installs SKAI's shared Markdown memory (`/var/lib/skai/SKAI_ Memory`, see `skai_memory/README.md`): every SKAI app and plugin identifies itself through the `skai_memory` library, keeps its own notes under `plugins/<app>/` and can read all the others. Every person's account is put in the group `skai`, the ones there at install time and every account created later (`skai-memory-users`, run at boot and whenever an account is created), so the SKAI apps of every user can write; a new group counts from the next login. `skai-memory check` in a terminal says whether this user's apps can write and, if not, what to do.
 
-On the PC, sk_notes opens SKAI_ Memory as a window on the memory, not as a notebook: the graph in the middle, the files on the left and SKAI on the right, who reads and changes the memory when asked in plain words (each change is shown first; no sudo password). No Home, no tools for taking notes, no panes or windows, no settings — the look of the interface is the same in every vault of the computer. Git only uploads the memory; the version history stays.
+On the PC, sk_notes opens SKAI_ Memory as a window on the memory, not as a notebook: the graph in the middle, the files on the left and SKAI on the right, who reads and changes the memory when asked in plain words (each change is shown first; no sudo password). No Home, no tools for taking notes, no panes or windows, no settings: the look of the interface is the same in every vault of the computer. Git only uploads the memory; the version history stays.
 
 ## Android
 
@@ -129,21 +129,21 @@ uses the Super key or Alt+F1/Alt+F9, so they never clash with i3 or Hyprland on 
 
 | Path | Content |
 |---|---|
-| `<vault>/.sk_notes/` | settings (`app.json`, `appearance.json`, `hotkeys.json`, `workspace.json` …), plugins, themes, snippets, caches (`cache.db`, `history.db`, `embeddings.db` — safe to delete) |
+| `<vault>/.sk_notes/` | settings (`app.json`, `appearance.json`, `hotkeys.json`, `workspace.json` …), plugins, themes, snippets, caches (`cache.db`, `history.db`, `embeddings.db`, safe to delete) |
 | `~/.config/sk_notes/settings.json` | known vaults, window size, language |
 | `~/.cache/sk_notes/sk_notes.log` | log |
 
 ## Development
 
-- `python3 -m unittest discover tests` — core tests (parser, index, search, rename, history, importers, i18n, permissions)
-- `npm test` — JavaScript unit tests (Node.js shims for plugins, metadata cache, Bases labels)
-- `cd android && npm test` — Android backend against the Python one, encrypted vaults, Git sync against a real Git server
-- `python3 qa/smoke.py` — UI smoke test under Xvfb (keyboard-driven, Chrome DevTools Protocol)
-- `python3 qa/plugin_compat.py <dir> [ids]` — community plugin compatibility ([results](docs/compatibility.md))
-- `python3 qa/plugin_flows.py` — main flows of Templater, Calendar, Tasks and Dataview
-- `python3 qa/security.py` — a hostile plugin tries to get around the permission system
-- `python3 qa/plugin_safety.py` — plugins that never finish loading or crash the app (safe mode)
-- `python3 qa/startup_time.py` — start-up time; `SK_NOTES_DEBUG=1` adds debug lines to the log
+- `python3 -m unittest discover tests`: core tests (parser, index, search, rename, history, importers, i18n, permissions)
+- `npm test`: JavaScript unit tests (Node.js shims for plugins, metadata cache, Bases labels)
+- `cd android && npm test`: Android backend against the Python one, encrypted vaults, Git sync against a real Git server
+- `python3 qa/smoke.py`: UI smoke test under Xvfb (keyboard-driven, Chrome DevTools Protocol)
+- `python3 qa/plugin_compat.py <dir> [ids]`: community plugin compatibility ([results](docs/compatibility.md))
+- `python3 qa/plugin_flows.py`: main flows of Templater, Calendar, Tasks and Dataview
+- `python3 qa/security.py`: a hostile plugin tries to get around the permission system
+- `python3 qa/plugin_safety.py`: plugins that never finish loading or crash the app (safe mode)
+- `python3 qa/startup_time.py`: start-up time; `SK_NOTES_DEBUG=1` adds debug lines to the log
 - Architecture: [docs/architecture.md](docs/architecture.md); native plugin API: [docs/api.md](docs/api.md); contributing and translations: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## License

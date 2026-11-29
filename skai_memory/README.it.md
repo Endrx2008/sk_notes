@@ -1,4 +1,4 @@
-# skai_memory — la memoria Markdown condivisa di SKAI
+# skai_memory: la memoria Markdown condivisa di SKAI
 
 Un solo vault, `/var/lib/skai/SKAI_ Memory`, letto da SKAI e da ogni app o plugin che ne fa parte. *English: [README.md](README.md).*
 
@@ -32,7 +32,7 @@ I file appartengono a root con permessi 0644: tutti leggono, nessun altro scrive
 * `--manual` (editor di sk_notes): sudo chiede la password; l'app prima chiede il consenso dell'utente.
 Rifiuta percorsi fuori dal vault, `..`, collegamenti simbolici, file che non sono `.md` e note oltre 256 KB, e registra le operazioni in `.audit.log`.
 
-Installazione: la fa il pacchetto sk-notes; dai sorgenti `sudo sh install.sh`. Entrambi mettono nel gruppo `skai` l'account di ogni persona (UID_MIN–UID_MAX, con una vera shell di login) tramite `skai-memory-users`, subito e ogni volta che viene creato un account (`skai-memory-users.path` controlla `/etc/passwd`; `skai-memory-users.service` viene eseguito anche all'avvio, prima della schermata di login). `skai-memory check` dice se le app di questo utente possono scrivere e cosa fare se non possono.
+Installazione: la fa il pacchetto sk-notes; dai sorgenti `sudo sh install.sh`. Entrambi mettono nel gruppo `skai` l'account di ogni persona (UID_MIN-UID_MAX, con una vera shell di login) tramite `skai-memory-users`, subito e ogni volta che viene creato un account (`skai-memory-users.path` controlla `/etc/passwd`; `skai-memory-users.service` viene eseguito anche all'avvio, prima della schermata di login). `skai-memory check` dice se le app di questo utente possono scrivere e cosa fare se non possono.
 In sk_notes basta aprire `/var/lib/skai/SKAI_ Memory` come vault: viene mostrato in sola lettura con una barra "Sblocca modifica".
 
 Test: `python3 -m unittest discover -s tests`.

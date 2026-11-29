@@ -3,12 +3,12 @@
 Lo spazio di lavoro dell'app desktop (`../sk_notes/web/src`, invariato) impacchettato come APK, per telefoni
 e tablet con Android 8.0 o successivo. *English: [README.md](README.md).*
 
-- **Pagina** – lo spazio di lavoro del desktop più `web/src/mobile/` (pannelli laterali, barra in basso, barra
+- **Pagina**: lo spazio di lavoro del desktop più `web/src/mobile/` (pannelli laterali, barra in basso, barra
   di modifica, tocco per il grafo e il canvas, esplorazione delle cartelle, impostazioni di SKAI e dei plugin
   per il telefono).
-- **Backend** – `web/src/backend/`: ciò che il backend Python fa sul desktop, in JavaScript dentro la pagina
+- **Backend**: `web/src/backend/`: ciò che il backend Python fa sul desktop, in JavaScript dentro la pagina
   (vault, indice, ricerca, cronologia, plugin e relativi permessi, importatori).
-- **Lato nativo** – `app/java/`: una piccola parte in Java senza librerie. `Bridge` è `SkNative` della pagina
+- **Lato nativo**: `app/java/`: una piccola parte in Java senza librerie. `Bridge` è `SkNative` della pagina
   (file, rete, finestre di dialogo, altre app); `MainActivity` contiene la WebView e le fornisce i file
   dell'app e quelli del vault; `VaultProvider` passa singoli file ad altre app.
 

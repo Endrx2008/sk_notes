@@ -3,11 +3,11 @@
 The workspace of the desktop app (`../sk_notes/web/src`, unchanged) packaged as an APK, for phones
 and tablets with Android 8.0 or newer. *Italiano: [README.it.md](README.it.md).*
 
-- **Page** – the desktop workspace plus `web/src/mobile/` (drawers, bottom bar, editing toolbar,
+- **Page**: the desktop workspace plus `web/src/mobile/` (drawers, bottom bar, editing toolbar,
   touch for the graph and the canvas, folder browser, SKAI and plugin settings for a phone).
-- **Backend** – `web/src/backend/`: what the Python backend does on the desktop, in JavaScript
+- **Backend**: `web/src/backend/`: what the Python backend does on the desktop, in JavaScript
   inside the page (vault, index, search, history, plugins and their permissions, importers).
-- **Native side** – `app/java/`: a small Java part without libraries. `Bridge` is `SkNative` of the
+- **Native side**: `app/java/`: a small Java part without libraries. `Bridge` is `SkNative` of the
   page (files, network, dialogs, other apps); `MainActivity` holds the WebView and serves the
   app's files and the vault's files to it; `VaultProvider` hands single files to other apps.
 
@@ -60,7 +60,7 @@ keys), `vault-lock.js` (locking by itself), `web/src/mobile/crypt-ui.js` (screen
   its segment and position: swapped, moved or dropped pieces are refused; a save cut short (app
   killed) leaves an incomplete last piece, which is noticed and repaired.
 - While open, the notes are in the app's private storage (`files/encrypted/<id>/`). The vault
-  locks by itself when the app has been left for the chosen time (at once, 1–60 minutes, never);
+  locks by itself when the app has been left for the chosen time (at once, 1-60 minutes, never);
   leaving to pick a file, share or print does not count. Locked: saved, private folder emptied,
   key forgotten. After a fresh start of the app the password is always asked.
 - Encrypting an existing vault checks every note of the new file against the folder before the

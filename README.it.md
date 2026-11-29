@@ -2,7 +2,7 @@
 
 Appunti e base di conoscenza per [Skorpion OS](https://github.com/Endrx2008/skorpion_os): una cartella di file Markdown sul tuo
 computer, note collegate, grafo, canvas, viste a database, plugin della community e **SKAI**,
-l'IA locale di Skorpion OS — tutto offline. *English: [README.md](README.md).*
+l'IA locale di Skorpion OS, tutto offline. *English: [README.md](README.md).*
 
 - **I tuoi file, sul tuo computer.** Un vault è una normale cartella di file `.md`. Niente
   account, niente telemetria. La rete serve solo per il servizio locale SKAI (Ollama) e per ciò che
@@ -23,9 +23,9 @@ sk_notes non è affiliato con Obsidian o Dynalist Inc. Licenza: vedi [sotto](#li
 | Vault | apri/crea/cambia vault, esplora file con ordinamenti, trascinamento, più file insieme (Ctrl/Maiusc+clic: rinominali uno dopo l'altro, spostali, eliminali), rinomina (i link si aggiornano da soli), cestino di sistema o `.trash`, un cestino del vault (menu della rotella delle impostazioni: quello che è stato eliminato negli ultimi tre mesi, da ripristinare o eliminare per sempre; i file più vecchi se ne vanno da soli), recupero file e cronologia delle versioni |
 | Editor | Anteprima dal vivo e modalità sorgente, vista di lettura, evidenziazione della sintassi, attività, tabelle, blocchi di codice, formule (KaTeX), callout, note a piè di pagina, evidenziazioni, commenti, cursori multipli, piegatura, trova e sostituisci nella nota (numero di risultati, opzioni *Parola intera* e *Maiuscole/minuscole*), comandi slash, colore del testo (salvato come `<span style="color:…">` nel Markdown, letto da ogni app) |
 | Link | `[[wikilink]]` con autocompletamento, alias, link a titoli e blocchi, incorporamento di note, sezioni, immagini, audio, video e PDF, backlink e menzioni non collegate, link in uscita, anteprima al passaggio |
-| Promemoria | una riga con data e ora — `- [ ] studiare capitolo 3 (@2026-11-28 15:00)`, la forma del plugin *Reminder* di Obsidian — ti chiama a quell'ora (una notifica del desktop finché sk_notes è aperto; su Android una notifica del telefono anche ad app chiusa); il pulsante dell'orologio ne mette uno, *Da fare* nella Home (tra le viste) li elenca tutti (in ritardo, oggi, più avanti), spuntare l'attività lo chiude |
+| Promemoria | una riga con data e ora (`- [ ] studiare capitolo 3 (@2026-11-28 15:00)`, la forma del plugin *Reminder* di Obsidian) ti chiama a quell'ora (una notifica del desktop finché sk_notes è aperto; su Android una notifica del telefono anche ad app chiusa); il pulsante dell'orologio ne mette uno, *Da fare* nella Home (tra le viste) li elenca tutti (in ritardo, oggi, più avanti), spuntare l'attività lo chiude |
 | Ricerca | indice a testo completo con `file:`, `path:`, `tag:`, `line:()`, `section:()`, `task-todo:`, `[proprietà:valore]`, `OR`, `-`, regex…; la scheda Cerca (la lente) ha l'opzione *Parola intera*; l'elenco dei file nell'area principale (la vista elenco di Android) cerca nei nomi dei file |
-| Home | una scheda vuota è la Home, come in sk_notes per Android: il logo con il nome del vault aperto, le note recenti in una riga, crea (nota — con un pulsante calendario per la nota di oggi —, canvas e una barra più piccola per una nota da template), visualizza (grafo, database del vault — una vista, nessun file viene creato; l'elenco dei file è sempre nella barra laterale sinistra); ogni riquadro è un comando con una scorciatoia (Impostazioni → Scorciatoie) mostrata sul riquadro — nota Ctrl+N, canvas Ctrl+C quando non c'è nulla da copiare; frecce e Invio funzionano sulla Home. La barra laterale a sinistra si nasconde finché sullo schermo c'è solo la Home. Il "+" delle schede mostra due bolle (nota, canvas) da cliccare, oppure premi e trascina verso una delle due |
+| Home | una scheda vuota è la Home, come in sk_notes per Android: il logo con il nome del vault aperto, le note recenti in una riga, crea (nota, con un pulsante calendario per la nota di oggi; canvas e una barra più piccola per una nota da template), visualizza (grafo, database del vault, che è solo una vista e non crea file; l'elenco dei file è sempre nella barra laterale sinistra); ogni riquadro è un comando con una scorciatoia (Impostazioni → Scorciatoie) mostrata sul riquadro (nota Ctrl+N, canvas Ctrl+C quando non c'è nulla da copiare); frecce e Invio funzionano sulla Home. La barra laterale a sinistra si nasconde finché sullo schermo c'è solo la Home. Il "+" delle schede mostra due bolle (nota, canvas) da cliccare, oppure premi e trascina verso una delle due |
 | Riquadri | il pulsante "nuovo riquadro a destra" nell'intestazione di ogni riquadro (o Ctrl+Alt+D) aggiunge un riquadro sul bordo destro, tutti della stessa larghezza, con l'ultima nota usata non visibile (o la Home). I riquadri si spostano come finestre dentro la finestra, senza mai uscirne: trascina una scheda per il nome e lasciala sulla metà del riquadro dove deve andare (sinistra, destra, sopra, sotto), al centro per unirla alle sue schede, su una barra delle schede per metterla tra quelle; trascina la parte vuota di una barra delle schede per spostare tutto il riquadro; Esc annulla. Un file dell'elenco lasciato sul bordo di un riquadro si apre accanto. Chiudendo l'ultima nota di un riquadro si chiude il riquadro e gli altri si dividono il suo spazio |
 | Navigazione | apertura rapida, palette dei comandi, tag annidati, struttura, segnalibri, schede, pannelli divisi, layout salvati, finestre separate |
 | Grafo | grafo globale e locale, filtri, gruppi colorati, forze; i punti restano dove erano quando il grafo si riapre; il clic destro (sul telefono una pressione lunga) sceglie i punti e mostra una matita: colore e dimensione per tutti (entrambi ricordati; un tema non cambia mai un colore scelto dall'utente), o le loro note nel cestino; una pressione lunga (clic destro) su un punto vuoto crea lì una nuova nota o un canvas; i canvas sono quadrati con una freccia verso ogni nota messa sopra (opzione *Canvas*, attiva di base); a scelta: le note spostate da sole in cartelle ad albero sotto le loro note madre (Impostazioni → File e link) |
@@ -36,7 +36,7 @@ sk_notes non è affiliato con Obsidian o Dynalist Inc. Licenza: vedi [sotto](#li
 | Sincronizzazione e pubblicazione (facoltative) | sincronizzazione con **GitHub, GitLab o qualsiasi server Git** con un nome e un token: commit, pull e push da soli, unioni senza marcatori di conflitto (l'altra versione resta accanto alla nota); lo stesso vault si apre in sk_notes per Android, in Obsidian con il suo plugin Git, in Foam o in Tolaria. Git a mano e stato di Syncthing; sito statico generato in locale |
 | Cifratura (facoltativa) | un intero vault come un unico file cifrato (`.skvault`, AES-256-GCM, password + codice di recupero), nuovo o da un vault esistente e ritorno; si blocca da solo dopo il tempo scelto; lo stesso file si apre in sk_notes per Android |
 | Plugin e temi | API nativa di sk_notes con permessi espliciti e livello di compatibilità con i plugin della community ([tabella di compatibilità](docs/compatibility.md)); gli elenchi pubblici di plugin, temi e template di note della community, sfogliati e installati con un clic; il tema Anna.g_3 incluso |
-| SKAI | domande sulla nota aperta o su tutto il vault (indice di embedding locale), riassunti, suggerimenti di tag e link, correzione e riscrittura — in streaming, annullabili e mai applicati senza la tua conferma (prima il confronto delle differenze). Sul PC lo scorpione di SKAI vive in una casetta sul grafo: va verso le note che SKAI legge (con un fascio di luce), modifica, crea o collega, e dorme quando non c'è niente da fare — in SKAI_ Memory mostra cosa fa ogni app di SKAI con la memoria |
+| SKAI | domande sulla nota aperta o su tutto il vault (indice di embedding locale), riassunti, suggerimenti di tag e link, correzione e riscrittura: in streaming, annullabili e mai applicati senza la tua conferma (prima il confronto delle differenze). Sul PC lo scorpione di SKAI vive in una casetta sul grafo: va verso le note che SKAI legge (con un fascio di luce), modifica, crea o collega, e dorme quando non c'è niente da fare; in SKAI_ Memory mostra cosa fa ogni app di SKAI con la memoria |
 | Lingue | English, Italiano, Español, Français, Deutsch, Português, Русский, 简体中文, 日本語 |
 
 ## SKAI_ Memory
@@ -135,21 +135,21 @@ entrano mai in conflitto con i3 o Hyprland su Skorpion OS.
 
 | Percorso | Contenuto |
 |---|---|
-| `<vault>/.sk_notes/` | impostazioni (`app.json`, `appearance.json`, `hotkeys.json`, `workspace.json`…), plugin, temi, snippet, cache (`cache.db`, `history.db`, `embeddings.db` — si possono cancellare) |
+| `<vault>/.sk_notes/` | impostazioni (`app.json`, `appearance.json`, `hotkeys.json`, `workspace.json`…), plugin, temi, snippet, cache (`cache.db`, `history.db`, `embeddings.db`, si possono cancellare) |
 | `~/.config/sk_notes/settings.json` | vault conosciuti, dimensioni della finestra, lingua |
 | `~/.cache/sk_notes/sk_notes.log` | log |
 
 ## Sviluppo
 
-- `python3 -m unittest discover tests` — test del nucleo (parser, indice, ricerca, rinomina, cronologia, importatori, traduzioni, permessi)
-- `npm test` — test JavaScript (shim Node.js per i plugin)
-- `cd android && npm test` — backend Android confrontato con quello Python, vault cifrati, sincronizzazione Git con un vero server Git
-- `python3 qa/smoke.py` — smoke test dell'interfaccia sotto Xvfb (da tastiera, Chrome DevTools Protocol)
-- `python3 qa/plugin_compat.py <cartella> [id]` — compatibilità con i plugin della community ([risultati](docs/compatibility.md))
-- `python3 qa/plugin_flows.py` — i flussi principali di Templater, Calendar, Tasks e Dataview
-- `python3 qa/security.py` — un plugin ostile prova ad aggirare il sistema dei permessi
-- `python3 qa/plugin_safety.py` — plugin che non finiscono di caricarsi o bloccano l'app (modalità sicura)
-- `python3 qa/startup_time.py` — tempo di avvio; `SK_NOTES_DEBUG=1` aggiunge righe di debug al log
+- `python3 -m unittest discover tests`: test del nucleo (parser, indice, ricerca, rinomina, cronologia, importatori, traduzioni, permessi)
+- `npm test`: test JavaScript (shim Node.js per i plugin)
+- `cd android && npm test`: backend Android confrontato con quello Python, vault cifrati, sincronizzazione Git con un vero server Git
+- `python3 qa/smoke.py`: smoke test dell'interfaccia sotto Xvfb (da tastiera, Chrome DevTools Protocol)
+- `python3 qa/plugin_compat.py <cartella> [id]`: compatibilità con i plugin della community ([risultati](docs/compatibility.md))
+- `python3 qa/plugin_flows.py`: i flussi principali di Templater, Calendar, Tasks e Dataview
+- `python3 qa/security.py`: un plugin ostile prova ad aggirare il sistema dei permessi
+- `python3 qa/plugin_safety.py`: plugin che non finiscono di caricarsi o bloccano l'app (modalità sicura)
+- `python3 qa/startup_time.py`: tempo di avvio; `SK_NOTES_DEBUG=1` aggiunge righe di debug al log
 - Architettura: [docs/architecture.md](docs/architecture.md); API nativa dei plugin: [docs/api.md](docs/api.md); contribuire e tradurre: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Licenza
