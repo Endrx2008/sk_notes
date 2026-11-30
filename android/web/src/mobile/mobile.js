@@ -31,6 +31,7 @@ import { installCryptUi } from './crypt-ui.js';
 import { installSpell } from './spell/index.js';
 import { checkUpdate } from './update.js';
 import { installForeign } from './foreign.js';
+import { installExternalNotice } from './external-notice.js';
 import { themeLooks, applyUiFont } from './appearance.js';
 import { CommandPalette } from '@desktop/ui/palette.js';
 import { TFile, TFolder } from '@desktop/model/vault.js';
@@ -49,6 +50,7 @@ export function installMobile(app, info) {
   installVersions(app);
   installSync(app);
   installMultiSelect(app);
+  installExternalNotice(app);
 
   // The CSS of the chosen theme and of the enabled snippets (.sk_notes/themes, .sk_notes/snippets).
   // Themes that come with the app are read from its own files.

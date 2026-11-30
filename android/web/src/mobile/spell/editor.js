@@ -1,5 +1,5 @@
 // sk_notes for Android – the spell checker in the editor: wavy underline, suggestions on
-// tap, autocorrect at the end of a word.
+// long press, autocorrect at the end of a word.
 // Copyright (C) 2026 Enrico Miot
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
@@ -218,23 +218,43 @@ async function showSuggestions(view, range, evt) {
   m.showAtMouseEvent(evt);
 }
 
-const tapHandler = EditorView.domEventHandlers({
-  click(evt, view) {
-    if (!spell.active || !spell.config?.suggest || !spell.config?.underline) return false;
-    const pos = view.posAtCoords({ x: evt.clientX, y: evt.clientY });
-    if (pos === null) return false;
-    const range = view.plugin(spellPlugin)?.wrongAt(pos);
-    if (!range) return false;
-    showSuggestions(view, range, evt);
-    return false; // the cursor still goes where the finger was
-  },
-});
+// A simple tap only moves the cursor (the suggestions used to cover the line being written).
+// A long press on an underlined word shows them: Android sends a contextmenu event for a long
+// press; it is taken here, before mobile.js lets Android select the word and show its own bar,
+// and refused so that neither the selection nor that bar comes up over the suggestions.
+// A right click with a mouse (tablet, PC bench) does the same.
+function onLongPress(evt) {
+  if (!spell.active || !spell.config?.suggest || !spell.config?.underline) return;
+  const el = evt.target?.closest ? evt.target : evt.target?.parentElement;
+  const editorEl = el?.closest?.('.cm-editor');
+  if (!editorEl || !el.closest('.cm-content')) return;
+  const view = EditorView.findFromDOM(editorEl);
+  if (!view) return;
+  const pos = view.posAtCoords({ x: evt.clientX, y: evt.clientY });
+  if (pos === null) return;
+  const range = view.plugin(spellPlugin)?.wrongAt(pos);
+  if (!range) return;
+  evt.preventDefault();
+  evt.stopPropagation();
+  showSuggestions(view, range, evt);
+  // some WebView versions select the word before the event: a cursor in the word instead, so
+  // Android's cut/copy bar goes away and does not cover the suggestions
+  const collapse = () => {
+    if (!view.dom.isConnected) return;
+    const sel = view.state.selection.main;
+    if (sel.empty) return;
+    view.dispatch({ selection: { anchor: Math.min(Math.max(pos, range.from), range.to) } });
+  };
+  setTimeout(collapse, 0);
+  setTimeout(collapse, 120);
+}
+window.addEventListener('contextmenu', onLongPress, true);
 
 const theme = EditorView.baseTheme({
   '.sk-misspelled': { textDecoration: 'underline wavy var(--color-red, #e5484d)', textDecorationSkipInk: 'none', textUnderlineOffset: '3px' },
 });
 
-export const spellExtension = [spellPlugin, tapHandler, theme];
+export const spellExtension = [spellPlugin, theme];
 
 // a change of languages, words or options: every open editor checks again
 onSpellChange(() => {

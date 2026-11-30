@@ -342,8 +342,8 @@
  "mobile.spell.behaviour": "動作",
  "mobile.spell.underline": "誤った単語に下線を引く",
  "mobile.spell.underline-desc": "辞書にない単語の下に波線を表示します。",
- "mobile.spell.suggest": "タップで候補を表示",
- "mobile.spell.suggest-desc": "下線の付いた単語をタップすると修正候補が表示されます。",
+ "mobile.spell.suggest": "長押しで候補を表示",
+ "mobile.spell.suggest-desc": "下線の付いた単語を長押しすると修正候補が表示されます。タップはカーソルを移動するだけです。",
  "mobile.spell.autocorrect": "自動修正",
  "mobile.spell.autocorrect-desc": "単語の終わりで、修正がほぼ確実な場合（アクセント、大文字、1文字）に誤った単語を置き換えます。直後にバックスペースで元に戻ります。",
  "mobile.spell.ignore-caps": "大文字だけの単語を無視",
@@ -410,5 +410,6 @@
  "templates.choose": "テンプレートを選択…",
  "templates.none": "テンプレートがありません。設定 → コア機能 でテンプレートフォルダを指定してください。",
  "mobile.tb.text-color": "文字の色",
- "mobile.tb.reminder": "リマインダー"
+ "mobile.tb.reminder": "リマインダー",
+ "mobile.notice.changed-since-closed": "「{name}」は前回閉じた後に別のアプリで変更されました。"
 }

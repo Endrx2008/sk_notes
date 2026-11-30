@@ -342,8 +342,8 @@
  "mobile.spell.behaviour": "Verhalten",
  "mobile.spell.underline": "Falsche Wörter unterstreichen",
  "mobile.spell.underline-desc": "Eine Wellenlinie unter Wörtern, die die Wörterbücher nicht kennen.",
- "mobile.spell.suggest": "Vorschläge beim Antippen",
- "mobile.spell.suggest-desc": "Ein unterstrichenes Wort antippen zeigt Korrekturen.",
+ "mobile.spell.suggest": "Vorschläge bei langem Drücken",
+ "mobile.spell.suggest-desc": "Ein unterstrichenes Wort gedrückt halten zeigt Korrekturen. Einfaches Antippen setzt nur den Cursor.",
  "mobile.spell.autocorrect": "Autokorrektur",
  "mobile.spell.autocorrect-desc": "Am Wortende wird ein falsches Wort ersetzt, wenn die Korrektur fast sicher ist (Akzente, Großschreibung, ein Buchstabe). Rücktaste direkt danach stellt dein Wort wieder her.",
  "mobile.spell.ignore-caps": "Wörter in GROSSBUCHSTABEN überspringen",
@@ -410,5 +410,6 @@
  "templates.choose": "Vorlage wählen…",
  "templates.none": "Keine Vorlagen. Legen Sie den Vorlagenordner unter Einstellungen → Kernfunktionen fest.",
  "mobile.tb.text-color": "Textfarbe",
- "mobile.tb.reminder": "Erinnerung"
+ "mobile.tb.reminder": "Erinnerung",
+ "mobile.notice.changed-since-closed": "„{name}“ wurde seit dem letzten Schließen von einer anderen App geändert."
 }

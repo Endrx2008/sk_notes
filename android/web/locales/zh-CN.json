@@ -342,8 +342,8 @@
  "mobile.spell.behaviour": "行为",
  "mobile.spell.underline": "为错误单词加下划线",
  "mobile.spell.underline-desc": "在词典不认识的单词下显示波浪线。",
- "mobile.spell.suggest": "点按显示建议",
- "mobile.spell.suggest-desc": "点按带下划线的单词会显示更正。",
+ "mobile.spell.suggest": "长按显示建议",
+ "mobile.spell.suggest-desc": "长按带下划线的单词会显示更正。普通点按只移动光标。",
  "mobile.spell.autocorrect": "自动更正",
  "mobile.spell.autocorrect-desc": "单词结束时，如果更正几乎确定（重音、大小写、一个字母），会替换错误的单词。紧接着按退格可恢复你的单词。",
  "mobile.spell.ignore-caps": "跳过全大写单词",
@@ -410,5 +410,6 @@
  "templates.choose": "选择模板…",
  "templates.none": "没有模板。请在 设置 → 核心功能 中设置模板文件夹。",
  "mobile.tb.text-color": "文字颜色",
- "mobile.tb.reminder": "提醒"
+ "mobile.tb.reminder": "提醒",
+ "mobile.notice.changed-since-closed": "“{name}”在你上次关闭后被其他应用修改过。"
 }

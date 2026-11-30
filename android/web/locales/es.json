@@ -342,8 +342,8 @@
  "mobile.spell.behaviour": "Comportamiento",
  "mobile.spell.underline": "Subrayar palabras incorrectas",
  "mobile.spell.underline-desc": "Una línea ondulada bajo las palabras que los diccionarios no conocen.",
- "mobile.spell.suggest": "Sugerencias al tocar",
- "mobile.spell.suggest-desc": "Al tocar una palabra subrayada aparecen las correcciones.",
+ "mobile.spell.suggest": "Sugerencias al mantener pulsado",
+ "mobile.spell.suggest-desc": "Al mantener pulsada una palabra subrayada aparecen las correcciones. Un toque simple solo mueve el cursor.",
  "mobile.spell.autocorrect": "Autocorrección",
  "mobile.spell.autocorrect-desc": "Al terminar una palabra, una palabra incorrecta se sustituye cuando la corrección es casi segura (acentos, mayúsculas, una letra). Borrar justo después devuelve tu palabra.",
  "mobile.spell.ignore-caps": "Omitir palabras en MAYÚSCULAS",
@@ -410,5 +410,6 @@
  "templates.choose": "Elige una plantilla…",
  "templates.none": "No hay plantillas. Indica la carpeta de plantillas en Configuración → Funciones principales.",
  "mobile.tb.text-color": "Color del texto",
- "mobile.tb.reminder": "Recordatorio"
+ "mobile.tb.reminder": "Recordatorio",
+ "mobile.notice.changed-since-closed": "«{name}» fue modificado por otra app desde la última vez que lo cerraste."
 }

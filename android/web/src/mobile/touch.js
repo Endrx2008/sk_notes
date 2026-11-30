@@ -9,6 +9,8 @@
 //   canvas  one finger on the background = move the board, on a card = drag the card,
 //           two fingers = zoom and move, double tap = what a double click does,
 //           long press = context menu
+//   graph   double tap and drag (the second touch stays down and moves) = a grey dashed lasso:
+//           the dots inside it are chosen, as with a long press on each one
 // Text fields, buttons and links inside these views keep their normal touch behaviour.
 
 const VIEWS = '.workspace-leaf-content[data-type="graph"] .view-content, .workspace-leaf-content[data-type="localgraph"] .view-content, .workspace-leaf-content[data-type="canvas"] .view-content';
@@ -45,7 +47,67 @@ export function closeGraphControls(except = null) {
   return closed;
 }
 
-export function installTouch() {
+/** The graph view whose content is `area`, or null. */
+function graphViewOf(app, area) {
+  let found = null;
+  app?.workspace?.iterateAllLeaves((l) => {
+    const v = l.view;
+    if (!found && v?.selected instanceof Set && v.canvas && area.contains(v.canvas)) found = v;
+  });
+  return found;
+}
+
+/** Is (x, y) inside the polygon `pts` ([[x, y], …])? Even-odd rule. */
+function inside(pts, x, y) {
+  let ok = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i];
+    const [xj, yj] = pts[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) ok = !ok;
+  }
+  return ok;
+}
+
+const SVG = 'http://www.w3.org/2000/svg';
+
+function lassoOverlay() {
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('class', 'skn-lasso');
+  Object.assign(svg.style, { position: 'fixed', left: '0', top: '0', width: '100vw', height: '100vh', pointerEvents: 'none', zIndex: '60' });
+  const line = document.createElementNS(SVG, 'polygon');
+  line.setAttribute('fill', 'none');
+  line.setAttribute('stroke', '#8a8a8a');
+  line.setAttribute('stroke-width', '1.5');
+  line.setAttribute('stroke-dasharray', '6 4');
+  line.setAttribute('stroke-linejoin', 'round');
+  svg.appendChild(line);
+  document.body.appendChild(svg);
+  return { svg, line };
+}
+
+/** The lasso is closed: the dots inside it join the dots chosen before the double tap began. */
+function finishLasso(cur) {
+  cur.lasso?.svg.remove();
+  const v = cur.view;
+  if (!v?.pos || !v.nodes) return;
+  for (const id of cur.before || []) v.selected.add(id); // the first tap of the double tap cleared them
+  const pts = cur.points;
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  if (pts.length >= 3 && Math.max(...xs) - Math.min(...xs) + Math.max(...ys) - Math.min(...ys) > TAP_SLOP * 2) {
+    const r = v.canvas.getBoundingClientRect();
+    for (let i = 0; i < v.nodes.length; i++) {
+      const nd = v.nodes[i];
+      if (nd.type === 'tag') continue; // tags are never chosen (no note behind them)
+      const [sx, sy] = v.toScreen(v.pos[i * 2], v.pos[i * 2 + 1]);
+      if (inside(pts, r.left + sx, r.top + sy)) v.selected.add(nd.id);
+    }
+  }
+  v.dirty = true;
+  v._syncPencil?.();
+}
+
+export function installTouch(app) {
   document.body.addEventListener('wheel', (e) => { if (made.has(e)) e.stopPropagation(); });
   // The settings of the graph cover part of it: a touch anywhere outside the panel closes it
   // (on a phone the panel is long, and its own button may be scrolled out of sight).
@@ -63,6 +125,7 @@ export function installTouch() {
     if (e.touches.length === 2 && g) {
       // second finger: whatever the first one started is over, zooming begins
       cancelPress();
+      if (g.mode === 'lasso') { g.lasso?.svg.remove(); g.lasso = null; }
       if (g.mode === 'mouse' && g.down) mouse('mouseup', g.target, e.touches[0]);
       g.mode = 'pinch';
       g.dist = distance(e.touches[0], e.touches[1]);
@@ -73,9 +136,18 @@ export function installTouch() {
     if (e.touches.length !== 1) return;
     const touch = e.touches[0];
     const isCanvas = !!area.closest('[data-type="canvas"]');
+    const graph = isCanvas ? null : graphViewOf(app, area);
+    // the second touch of a double tap on the graph, held down: a lasso follows the finger
+    if (graph && Date.now() - lastTap.time < DOUBLE_TAP && Math.hypot(touch.clientX - lastTap.x, touch.clientY - lastTap.y) < 30) {
+      g = { area, target: e.target, x: touch.clientX, y: touch.clientY, lastX: touch.clientX, lastY: touch.clientY, moved: false, down: false, timer: null,
+        mode: 'lasso', isCanvas: false, view: graph, before: lastTap.before, points: [[touch.clientX, touch.clientY]], lasso: lassoOverlay() };
+      lastTap = { time: 0, x: 0, y: 0 };
+      e.preventDefault();
+      return;
+    }
     const onItem = isCanvas && !!e.target.closest('.canvas-node, .canvas-edge-hit, .canvas-node-resizer, .canvas-node-connection-point');
     g = { area, target: e.target, x: touch.clientX, y: touch.clientY, lastX: touch.clientX, lastY: touch.clientY, moved: false, down: false, timer: null,
-      mode: isCanvas && !onItem ? 'pan' : 'mouse', isCanvas };
+      mode: isCanvas && !onItem ? 'pan' : 'mouse', isCanvas, before: graph ? new Set(graph.selected) : null };
     if (g.mode === 'mouse') { mouse('mousemove', g.target, touch, { buttons: 0 }); mouse('mousedown', g.target, touch); g.down = true; }
     g.timer = setTimeout(() => {
       if (!g || g.moved) return;
@@ -107,6 +179,14 @@ export function installTouch() {
     if (e.touches.length !== 1) return;
     const touch = e.touches[0];
     if (!g.moved && Math.hypot(touch.clientX - g.x, touch.clientY - g.y) > TAP_SLOP) { g.moved = true; cancelPress(); }
+    if (g.mode === 'lasso') {
+      const last = g.points[g.points.length - 1];
+      if (Math.hypot(touch.clientX - last[0], touch.clientY - last[1]) >= 3) {
+        g.points.push([touch.clientX, touch.clientY]);
+        g.lasso?.line.setAttribute('points', g.points.map((p) => p.join(',')).join(' '));
+      }
+      return;
+    }
     if (g.mode === 'mouse' && g.down) {
       mouse('mousemove', g.target, touch);
     } else if (g.mode === 'pan' && g.moved) {
@@ -127,6 +207,7 @@ export function installTouch() {
     const cur = g;
     g = null;
     e.preventDefault();
+    if (cur.mode === 'lasso') { finishLasso(cur); return; }
     if (cur.mode === 'mouse' && cur.down) mouse('mouseup', cur.target, touch);
     if (cur.mode === 'done' || cur.mode === 'pinch' || cur.moved) return;
     // a tap
@@ -136,12 +217,13 @@ export function installTouch() {
     if (now - lastTap.time < DOUBLE_TAP && Math.hypot(touch.clientX - lastTap.x, touch.clientY - lastTap.y) < 30) {
       mouse('dblclick', cur.target, touch);
       lastTap = { time: 0, x: 0, y: 0 };
-    } else lastTap = { time: now, x: touch.clientX, y: touch.clientY };
+    } else lastTap = { time: now, x: touch.clientX, y: touch.clientY, before: cur.before };
   };
   document.addEventListener('touchend', end, { passive: false });
   document.addEventListener('touchcancel', () => {
     if (!g) return;
     cancelPress();
+    if (g.mode === 'lasso') g.lasso?.svg.remove();
     if (g.mode === 'mouse' && g.down) mouse('mouseup', g.target, { clientX: g.lastX, clientY: g.lastY, screenX: 0, screenY: 0 });
     g = null;
   });

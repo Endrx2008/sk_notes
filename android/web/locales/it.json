@@ -342,8 +342,8 @@
  "mobile.spell.behaviour": "Comportamento",
  "mobile.spell.underline": "Sottolinea le parole errate",
  "mobile.spell.underline-desc": "Una linea ondulata sotto le parole che i dizionari non conoscono.",
- "mobile.spell.suggest": "Suggerimenti al tocco",
- "mobile.spell.suggest-desc": "Toccando una parola sottolineata compaiono le correzioni.",
+ "mobile.spell.suggest": "Suggerimenti con pressione lunga",
+ "mobile.spell.suggest-desc": "Tenendo premuta una parola sottolineata compaiono le correzioni. Un tocco semplice sposta solo il cursore.",
  "mobile.spell.autocorrect": "Correzione automatica",
  "mobile.spell.autocorrect-desc": "A fine parola, una parola errata viene sostituita quando la correzione è quasi certa (accenti, maiuscole, una lettera). Cancellando subito dopo torna la tua parola.",
  "mobile.spell.ignore-caps": "Ignora le parole in MAIUSCOLO",
@@ -410,5 +410,6 @@
  "mobile.plugins.what-text": "I plugin sono estensioni che aggiungono funzioni a sk_notes, per esempio calendari, statistiche o nuovi modi di vedere le note. Quelli della community sono scritti da altre persone, spesso per Obsidian: sono programmi, quindi installa solo quelli di cui ti fidi.",
  "mobile.plugins.what-ok": "Ho capito",
  "mobile.tb.text-color": "Colore del testo",
- "mobile.tb.reminder": "Promemoria"
+ "mobile.tb.reminder": "Promemoria",
+ "mobile.notice.changed-since-closed": "\"{name}\" è stato modificato da un'altra app dall'ultima volta che l'hai chiuso."
 }

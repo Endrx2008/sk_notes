@@ -342,8 +342,8 @@
  "mobile.spell.behaviour": "Behaviour",
  "mobile.spell.underline": "Underline wrong words",
  "mobile.spell.underline-desc": "A wavy line under the words the dictionaries do not know.",
- "mobile.spell.suggest": "Suggestions on tap",
- "mobile.spell.suggest-desc": "Tapping an underlined word shows its corrections.",
+ "mobile.spell.suggest": "Suggestions on long press",
+ "mobile.spell.suggest-desc": "Pressing and holding an underlined word shows its corrections. A simple tap only moves the cursor.",
  "mobile.spell.autocorrect": "Autocorrect",
  "mobile.spell.autocorrect-desc": "At the end of a word, a wrong word is replaced when the correction is nearly certain (accents, capitals, one letter). Backspace right after brings your word back.",
  "mobile.spell.ignore-caps": "Skip words in CAPITALS",
@@ -410,5 +410,6 @@
  "templates.choose": "Choose a template…",
  "templates.none": "No templates. Set the template folder in Settings → Core features.",
  "mobile.tb.text-color": "Text colour",
- "mobile.tb.reminder": "Reminder"
+ "mobile.tb.reminder": "Reminder",
+ "mobile.notice.changed-since-closed": "\"{name}\" was changed by another app since you last closed it."
 }
