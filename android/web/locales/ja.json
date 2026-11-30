@@ -411,5 +411,6 @@
  "templates.none": "テンプレートがありません。設定 → コア機能 でテンプレートフォルダを指定してください。",
  "mobile.tb.text-color": "文字の色",
  "mobile.tb.reminder": "リマインダー",
- "mobile.notice.changed-since-closed": "「{name}」は前回閉じた後に別のアプリで変更されました。"
+ "mobile.notice.changed-since-closed": "「{name}」は前回閉じた後に別のアプリで変更されました。",
+ "mobile.graph.lasso-hint": "ダブルタップ＋ドラッグ：投げ縄で選択"
 }

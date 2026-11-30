@@ -411,5 +411,6 @@
  "mobile.plugins.what-ok": "Ho capito",
  "mobile.tb.text-color": "Colore del testo",
  "mobile.tb.reminder": "Promemoria",
- "mobile.notice.changed-since-closed": "\"{name}\" è stato modificato da un'altra app dall'ultima volta che l'hai chiuso."
+ "mobile.notice.changed-since-closed": "\"{name}\" è stato modificato da un'altra app dall'ultima volta che l'hai chiuso.",
+ "mobile.graph.lasso-hint": "Doppio tocco + trascina: selezione a lazo"
 }

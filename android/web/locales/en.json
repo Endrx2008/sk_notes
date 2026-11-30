@@ -411,5 +411,6 @@
  "templates.none": "No templates. Set the template folder in Settings → Core features.",
  "mobile.tb.text-color": "Text colour",
  "mobile.tb.reminder": "Reminder",
- "mobile.notice.changed-since-closed": "\"{name}\" was changed by another app since you last closed it."
+ "mobile.notice.changed-since-closed": "\"{name}\" was changed by another app since you last closed it.",
+ "mobile.graph.lasso-hint": "Double tap + drag: lasso selection"
 }

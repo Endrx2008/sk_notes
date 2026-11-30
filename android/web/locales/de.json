@@ -411,5 +411,6 @@
  "templates.none": "Keine Vorlagen. Legen Sie den Vorlagenordner unter Einstellungen → Kernfunktionen fest.",
  "mobile.tb.text-color": "Textfarbe",
  "mobile.tb.reminder": "Erinnerung",
- "mobile.notice.changed-since-closed": "„{name}“ wurde seit dem letzten Schließen von einer anderen App geändert."
+ "mobile.notice.changed-since-closed": "„{name}“ wurde seit dem letzten Schließen von einer anderen App geändert.",
+ "mobile.graph.lasso-hint": "Doppelt tippen + ziehen: Lasso-Auswahl"
 }

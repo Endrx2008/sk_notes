@@ -13,6 +13,9 @@
 //           the dots inside it are chosen, as with a long press on each one
 // Text fields, buttons and links inside these views keep their normal touch behaviour.
 
+import { GraphView } from '@desktop/views/graph.js';
+import { t } from '@desktop/core/i18n.js';
+
 const VIEWS = '.workspace-leaf-content[data-type="graph"] .view-content, .workspace-leaf-content[data-type="localgraph"] .view-content, .workspace-leaf-content[data-type="canvas"] .view-content';
 const NATIVE = 'input, textarea, select, button, a[href], [contenteditable=""], [contenteditable="true"], .cm-editor, .clickable-icon, .canvas-controls, .canvas-card-menu, .graph-controls, .graph-control-section, .markdown-embed-link';
 const LONG_PRESS = 550;
@@ -107,7 +110,31 @@ function finishLasso(cur) {
   v._syncPencil?.();
 }
 
+/** Each time a graph opens: a small note at the top tells how to draw the lasso. It goes away
+ * by itself after a few seconds, or at the first touch on the graph. */
+const HINT_MS = 4000;
+function installLassoHint() {
+  const onOpen = GraphView.prototype.onOpen;
+  GraphView.prototype.onOpen = async function openWithHint(...args) {
+    const r = await onOpen.apply(this, args);
+    try {
+      this.contentEl.querySelector('.skn-lasso-hint')?.remove();
+      const hint = this.contentEl.createDiv({ cls: 'skn-lasso-hint', text: t('mobile.graph.lasso-hint') });
+      const close = () => {
+        if (!hint.isConnected || hint.hasClass('is-leaving')) return;
+        hint.addClass('is-leaving');
+        setTimeout(() => hint.remove(), 300);
+        this.contentEl.removeEventListener('touchstart', close, true);
+      };
+      this.contentEl.addEventListener('touchstart', close, true);
+      setTimeout(close, HINT_MS);
+    } catch { /* only a hint */ }
+    return r;
+  };
+}
+
 export function installTouch(app) {
+  installLassoHint();
   document.body.addEventListener('wheel', (e) => { if (made.has(e)) e.stopPropagation(); });
   // The settings of the graph cover part of it: a touch anywhere outside the panel closes it
   // (on a phone the panel is long, and its own button may be scrolled out of sight).

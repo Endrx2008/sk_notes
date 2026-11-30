@@ -411,5 +411,6 @@
  "templates.none": "Aucun modèle. Indiquez le dossier des modèles dans Paramètres → Fonctions principales.",
  "mobile.tb.text-color": "Couleur du texte",
  "mobile.tb.reminder": "Rappel",
- "mobile.notice.changed-since-closed": "« {name} » a été modifié par une autre app depuis votre dernière fermeture."
+ "mobile.notice.changed-since-closed": "« {name} » a été modifié par une autre app depuis votre dernière fermeture.",
+ "mobile.graph.lasso-hint": "Double toucher + glisser : sélection au lasso"
 }

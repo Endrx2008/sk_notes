@@ -411,5 +411,6 @@
  "templates.none": "No hay plantillas. Indica la carpeta de plantillas en Configuración → Funciones principales.",
  "mobile.tb.text-color": "Color del texto",
  "mobile.tb.reminder": "Recordatorio",
- "mobile.notice.changed-since-closed": "«{name}» fue modificado por otra app desde la última vez que lo cerraste."
+ "mobile.notice.changed-since-closed": "«{name}» fue modificado por otra app desde la última vez que lo cerraste.",
+ "mobile.graph.lasso-hint": "Doble toque + arrastrar: selección con lazo"
 }

@@ -411,5 +411,6 @@
  "templates.none": "Nenhum modelo. Defina a pasta de modelos em Configurações → Funções principais.",
  "mobile.tb.text-color": "Cor do texto",
  "mobile.tb.reminder": "Lembrete",
- "mobile.notice.changed-since-closed": "\"{name}\" foi alterado por outra app desde a última vez que o fechou."
+ "mobile.notice.changed-since-closed": "\"{name}\" foi alterado por outra app desde a última vez que o fechou.",
+ "mobile.graph.lasso-hint": "Toque duplo + arrastar: seleção em laço"
 }

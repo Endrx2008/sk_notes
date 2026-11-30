@@ -411,5 +411,6 @@
  "templates.none": "没有模板。请在 设置 → 核心功能 中设置模板文件夹。",
  "mobile.tb.text-color": "文字颜色",
  "mobile.tb.reminder": "提醒",
- "mobile.notice.changed-since-closed": "“{name}”在你上次关闭后被其他应用修改过。"
+ "mobile.notice.changed-since-closed": "“{name}”在你上次关闭后被其他应用修改过。",
+ "mobile.graph.lasso-hint": "双击并拖动：套索选择"
 }

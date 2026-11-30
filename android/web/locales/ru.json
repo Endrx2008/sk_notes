@@ -411,5 +411,6 @@
  "templates.none": "Шаблонов нет. Укажите папку шаблонов в Настройки → Основные функции.",
  "mobile.tb.text-color": "Цвет текста",
  "mobile.tb.reminder": "Напоминание",
- "mobile.notice.changed-since-closed": "«{name}» был изменён другим приложением после того, как вы его закрыли."
+ "mobile.notice.changed-since-closed": "«{name}» был изменён другим приложением после того, как вы его закрыли.",
+ "mobile.graph.lasso-hint": "Двойное нажатие + перетаскивание: выделение лассо"
 }
