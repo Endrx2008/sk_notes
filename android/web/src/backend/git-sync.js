@@ -19,6 +19,7 @@
 // neither other apps nor community plugins reach it.
 
 import diff3Merge from 'diff3';
+import { isHiddenNote } from './util.js';
 
 export const DEFAULT_IGNORE = [
   '# Files that belong to one device only (written by sk_notes)',
@@ -46,7 +47,7 @@ export const isDeviceFile = (p) => DEVICE_FILES.has(p) || p === '.trash' || p.st
 const MAX_FILE = 50 * 1024 * 1024; // larger files stay on the device (hosting sites refuse big files)
 const TEXT_MERGE = /\.(md|markdown|txt)$/i;
 const LINES = /^.*(\r?\n|$)/gm;
-const isConfigPath = (p) => p.startsWith('.');
+const isConfigPath = (p) => p.startsWith('.') && !isHiddenNote(p); // a ".name.md" note is a note, not a setting
 const same = (a, b) => (!a && !b) || (!!a && !!b && a.oid === b.oid);
 const strict = new TextDecoder('utf-8', { fatal: true });
 const encoder = new TextEncoder();

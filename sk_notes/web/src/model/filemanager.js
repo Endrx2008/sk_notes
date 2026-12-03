@@ -86,8 +86,10 @@ export class FileManager {
     if (oldName && this.titleHeading()) await this.app.flush?.().catch?.(() => {}); // the heading is changed on what was typed so far
     await call('vault.rename', { path: oldPath, newPath, updateLinks: this.app.settings.get('alwaysUpdateLinks') !== false });
     // the title heading follows the name, as long as it still was the old name
-    const newName = /\.md$/i.test(newPath) ? newPath.slice(newPath.lastIndexOf('/') + 1, -3) : null;
-    if (oldName && newName && oldName !== newName && this.titleHeading()) {
+    // without the leading dot of a note hidden from the graph (".name.md" keeps "# name")
+    const plain = (n) => n.replace(/^\.+(?=.)/, '');
+    const newName = /\.md$/i.test(newPath) ? plain(newPath.slice(newPath.lastIndexOf('/') + 1, -3)) : null;
+    if (oldName && newName && plain(oldName) !== newName && this.titleHeading()) {
       try {
         const r = await call('vault.read', { path: newPath });
         const info = getFrontMatterInfo(r.text);
@@ -96,7 +98,7 @@ export class FileManager {
         const moved = this.vault.getFileByPath(newPath);
         const text = r.text.slice(0, info.contentStart) + m?.[1] + '# ' + newName + m?.[3] + body.slice(m?.[0].length);
         // through the vault: open editors take the new heading, and their next save is not a conflict
-        if (!r.readOnly && m && m[2] === oldName) { if (moved) await this.vault.modify(moved, text); else await call('vault.write', { path: newPath, text }); }
+        if (!r.readOnly && m && (m[2] === oldName || m[2] === plain(oldName))) { if (moved) await this.vault.modify(moved, text); else await call('vault.write', { path: newPath, text }); }
       } catch (e) { console.warn('title heading not updated', e); }
     }
   }

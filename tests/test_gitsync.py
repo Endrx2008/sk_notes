@@ -206,6 +206,17 @@ class GitSyncTests(unittest.TestCase):
             proc.terminate()
 
 
+class HiddenNoteSyncTests(unittest.TestCase):
+    def test_hidden_note_is_a_note_not_a_setting(self):
+        from sk_notes.extras.gitsync import _is_config
+        self.assertFalse(_is_config(".secret.md"))
+        self.assertFalse(_is_config("f/.inner.md"))
+        self.assertTrue(_is_config(".obsidian/app.json"))
+        self.assertTrue(_is_config(".hidden/.x.md"))
+        self.assertTrue(_is_config("f/.conf"))
+        self.assertFalse(_is_config("f/a.md"))
+
+
 if __name__ == "__main__":
     unittest.main()
 

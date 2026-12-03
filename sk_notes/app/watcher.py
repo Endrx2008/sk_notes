@@ -15,6 +15,8 @@ from pathlib import Path
 
 from PyQt6.QtCore import QObject, QSocketNotifier, QTimer, pyqtSignal
 
+from ..core.vault import is_hidden_note
+
 log = logging.getLogger(__name__)
 
 IN_MODIFY, IN_ATTRIB, IN_CLOSE_WRITE, IN_OPEN = 0x2, 0x4, 0x8, 0x20
@@ -111,7 +113,7 @@ class VaultWatcher(QObject):
                     self.dir_to_wd.pop(d, None)
                 continue
             folder = self.wd_to_dir.get(wd)
-            if folder is None or not name or name.startswith(".") or name in SKIP:
+            if folder is None or not name or name in SKIP or (name.startswith(".") and (mask & IN_ISDIR or not is_hidden_note(name))):
                 continue
             if ".skn-tmp-" in name:
                 continue

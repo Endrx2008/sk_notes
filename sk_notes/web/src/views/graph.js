@@ -1,6 +1,7 @@
 // Graph view (global and local): force layout in a Web Worker, canvas rendering.
 
 import { memoryEdgeStyle } from '../features/memory.js';
+import { isHiddenNote, setHiddenFromGraph } from '../features/graph-hide.js';
 import { setIcon } from '../core/icons.js';
 import { errorText, t } from '../core/i18n.js';
 import { debounce } from '../core/util.js';
@@ -337,7 +338,8 @@ export class GraphView extends ItemView {
       return path.toLowerCase().includes(q);
     };
     const links = [];
-    const files = app.vault.getFiles().filter((f) => f.extension === 'md' || (o.showCanvas && f.extension === 'canvas') || (o.showAttachments && f.extension !== 'md' && f.extension !== 'canvas'));
+    // ".name.md" notes are hidden from the graph, linked or not (they stay in the file list)
+    const files = app.vault.getFiles().filter((f) => !isHiddenNote(f) && (f.extension === 'md' || (o.showCanvas && f.extension === 'canvas') || (o.showAttachments && f.extension !== 'md' && f.extension !== 'canvas')));
     let allowed = null;
     if (this.local && this.file) {
       allowed = new Set([this.file.path]);
@@ -373,6 +375,15 @@ export class GraphView extends ItemView {
         }
       }
     }
+    const hiddenNames = new Set();
+    if (!o.hideUnresolved) {
+      for (const f of app.vault.getFiles()) {
+        if (!isHiddenNote(f)) continue;
+        const plain = f.basename.replace(/^\.+/, '');
+        const folder = f.parent && f.parent.path !== '/' ? f.parent.path + '/' : '';
+        hiddenNames.add(plain.toLowerCase()).add((folder + plain).toLowerCase()).add((plain + '.md').toLowerCase());
+      }
+    }
     for (const src in mc.resolvedLinks) {
       const a = index.get(src);
       if (a === undefined) continue;
@@ -383,6 +394,7 @@ export class GraphView extends ItemView {
       }
       if (!o.hideUnresolved) {
         for (const name in mc.unresolvedLinks[src] || {}) {
+          if (hiddenNames.has(name.toLowerCase())) continue; // [[name]] still pointing to a note renamed ".name.md" by hand
           const b = add('?' + name, name, 'unresolved', null);
           links.push(a, b);
         }
@@ -839,6 +851,14 @@ export class GraphView extends ItemView {
       });
     }
     const files = ids.map((id) => this.app.vault.getAbstractFileByPath(id)).filter(Boolean);
+    const notes = files.filter((f) => f.extension === 'md');
+    if (notes.length) {
+      m.addItem((it) => it.setTitle(t('graph.hide-note')).setIcon('eye-off').setSection('hide').onClick(async () => {
+        this.clearSelection();
+        const n = await setHiddenFromGraph(this.app, notes, true);
+        if (n) this.app.notice(t('graph.hidden-notes', { n }));
+      }));
+    }
     if (files.length) {
       m.addItem((it) => {
         it.setTitle(t('graph.trash')).setIcon('trash').setWarning(true).setSection('danger').onClick(() => this._trashChosen(files));

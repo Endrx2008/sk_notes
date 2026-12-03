@@ -73,6 +73,14 @@ export function utf8Length(s) {
   return encoder.encode(s).length;
 }
 
+/** A note named like a Linux hidden file (".name.md"): listed like the others, left out of the
+ * graph. Hidden folders stay hidden, so their notes are not hidden notes. */
+export function isHiddenNote(path) {
+  const parts = String(path).replace(/^\/+|\/+$/g, '').split('/');
+  const name = parts.pop();
+  return name.length > 4 && name.startsWith('.') && /\.md$/i.test(name) && !parts.some((x) => x.startsWith('.'));
+}
+
 export function checkName(name) {
   if (!name || name === '.' || name === '..') throw new ApiError('empty-name');
   // names that Android's shared storage (and the PCs a vault is synced with) refuse

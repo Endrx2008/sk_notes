@@ -22,6 +22,7 @@ import { registerTreeFolders } from '../features/tree-folders.js';
 import { registerMemory } from '../features/memory.js';
 import { installLinkHandler } from '../features/links.js';
 import { getAllTags, resolveSubpath } from '../model/metadata.js';
+import { addGraphHideItem } from '../features/graph-hide.js';
 
 class ViewRegistry extends Events {
   constructor() {
@@ -300,6 +301,7 @@ export class App extends Events {
         await this.vault.copy(file, target);
       }));
     }
+    addGraphHideItem(this, menu, file); // ".name.md": listed, never in the graph
     menu.addItem((i) => i.setTitle(t('file.move')).setIcon('folder-open').setSection('action').onClick(() => this.commands._moveFile?.(file)));
     menu.addItem((i) => i.setTitle(t('file.bookmark')).setIcon('bookmark').setSection('action').onClick(() => this.bookmarks?.addFile(file)));
     menu.addItem((i) => i.setTitle(t('file.copy-path')).setIcon('clipboard').setSection('info').onClick(() => navigator.clipboard.writeText(file.path)));

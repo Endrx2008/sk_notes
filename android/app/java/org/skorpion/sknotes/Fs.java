@@ -127,30 +127,34 @@ final class Fs {
     }
 
     /** Every file and folder under a folder: [[path, isDir, size, mtime, ctime], …], parents first. */
-    static Bridge.Raw scan(String root, JSONArray ignore, boolean skipHidden) {
+    static Bridge.Raw scan(String root, JSONArray ignore, boolean skipHidden, boolean keepHiddenNotes) {
         Set<String> skip = new HashSet<>();
         for (int i = 0; ignore != null && i < ignore.length(); i++) skip.add(ignore.optString(i));
         StringBuilder sb = new StringBuilder(1 << 16);
         sb.append('[');
-        walk(new File(root), "", skip, skipHidden, sb, 0);
+        walk(new File(root), "", skip, skipHidden, keepHiddenNotes, sb, 0);
         sb.append(']');
         return new Bridge.Raw(sb.toString());
     }
 
-    private static void walk(File dir, String rel, Set<String> skip, boolean skipHidden, StringBuilder sb, int depth) {
+    /** keepHiddenNotes: with skipHidden, files named ".name.md" still come in (hidden folders do not). */
+    private static void walk(File dir, String rel, Set<String> skip, boolean skipHidden, boolean keepHiddenNotes, StringBuilder sb, int depth) {
         String[] names = dir.list();
         if (names == null || depth > MAX_DEPTH) return;
         for (String name : names) {
-            if ((skipHidden && name.startsWith(".")) || skip.contains(name)) continue;
+            if (skip.contains(name)) continue;
+            boolean hidden = skipHidden && name.startsWith(".");
+            if (hidden && !(keepHiddenNotes && name.length() > 4 && name.toLowerCase(java.util.Locale.ROOT).endsWith(".md"))) continue;
             File f = new File(dir, name);
             BasicFileAttributes a = attrs(f);
             if (a == null) continue;
+            if (hidden && a.isDirectory()) continue;
             String r = rel.isEmpty() ? name : rel + "/" + name;
             if (sb.length() > 1) sb.append(',');
             sb.append('[').append(JSONObject.quote(r));
             if (a.isDirectory()) {
                 sb.append(",true,0,0,0]");
-                walk(f, r, skip, skipHidden, sb, depth + 1);
+                walk(f, r, skip, skipHidden, keepHiddenNotes, sb, depth + 1);
             } else {
                 long mtime = a.lastModifiedTime().toMillis();
                 long born = a.creationTime().toMillis();

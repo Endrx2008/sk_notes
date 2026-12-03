@@ -56,6 +56,22 @@ class VaultPathTests(unittest.TestCase):
             paths = sorted(e.path for e in Vault(d).scan())
             self.assertEqual(paths, ["a.md", "f", "f/b.md"])
 
+    def test_scan_keeps_hidden_notes(self):
+        with tempfile.TemporaryDirectory() as d:
+            for rel in ("a.md", ".secret.md", "f/.inner.md", ".hidden/.x.md", ".conf", ".md", "f/.notes.txt"):
+                p = Path(d) / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text("x")
+            (Path(d) / ".dir.md").mkdir()
+            paths = sorted(e.path for e in Vault(d).scan())
+            self.assertEqual(paths, [".secret.md", "a.md", "f", "f/.inner.md"])
+        from sk_notes.core.vault import is_hidden_note
+        self.assertTrue(is_hidden_note("f/.inner.md"))
+        self.assertTrue(is_hidden_note(".A.MD"))
+        self.assertFalse(is_hidden_note(".hidden/.x.md"))
+        self.assertFalse(is_hidden_note("a.md"))
+        self.assertFalse(is_hidden_note(".md"))
+
 
 class IndexTests(unittest.TestCase):
     def setUp(self):

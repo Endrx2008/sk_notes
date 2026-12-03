@@ -87,6 +87,15 @@ def on_disk(root: Path, rel: str) -> Path | None:
     return cur
 
 
+def is_hidden_note(path: str) -> bool:
+    """A note named like a Linux hidden file (".name.md"): listed like the others, left out
+    of the graph. Hidden folders stay hidden, so their notes are not hidden notes."""
+    parts = path.strip("/").split("/")
+    name = parts[-1]
+    return (len(name) > 4 and name.startswith(".") and name.lower().endswith(".md")
+            and not any(p.startswith(".") for p in parts[:-1]))
+
+
 def check_name(name: str) -> None:
     if not name or name in (".", ".."):
         raise VaultError("empty-name")
@@ -235,8 +244,8 @@ class Vault:
             with it:
                 for e in it:
                     name = e.name
-                    if name.startswith(".") or name in IGNORED_DIRS:
-                        continue
+                    if name in IGNORED_DIRS or (name.startswith(".") and not (is_hidden_note(name) and e.is_file())):
+                        continue  # hidden folders and files stay out; ".name.md" notes come in
                     try:
                         name.encode("utf-8")
                     except UnicodeEncodeError:

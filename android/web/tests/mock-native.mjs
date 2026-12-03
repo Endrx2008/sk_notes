@@ -40,15 +40,16 @@ export function createNative({ confirm = () => true, http = null } = {}) {
       const st = statOf(path.join(p, d.name));
       return { name: d.name, type: st?.type === 'dir' ? 'dir' : 'file', size: st?.size || 0, mtime: st?.mtime || 0 };
     }),
-    'fs.scan': ({ path: root, ignore = [], skipHidden = true }) => {
+    'fs.scan': ({ path: root, ignore = [], skipHidden = true, keepHiddenNotes = false }) => {
       const out = [];
       const walk = (dir, rel) => {
         let names;
         try { names = fs.readdirSync(dir); } catch { return; }
         for (const name of names) {
-          if ((skipHidden && name.startsWith('.')) || ignore.includes(name)) continue;
+          if (ignore.includes(name)) continue;
           const st = statOf(path.join(dir, name));
           if (!st) continue;
+          if (skipHidden && name.startsWith('.') && !(keepHiddenNotes && st.type !== 'dir' && name.length > 4 && /\.md$/i.test(name))) continue;
           const r = rel ? rel + '/' + name : name;
           if (st.type === 'dir') { out.push([r, true, 0, 0, 0]); walk(path.join(dir, name), r); } else out.push([r, false, st.size, st.mtime, st.ctime]);
         }

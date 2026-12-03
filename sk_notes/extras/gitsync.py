@@ -32,6 +32,8 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from ..core.vault import is_hidden_note
+
 log = logging.getLogger(__name__)
 
 DEFAULT_IGNORE = "\n".join([
@@ -78,6 +80,12 @@ def classify(stderr: str) -> SyncError:
     if "rejected" in s or "fetch first" in s or "non-fast-forward" in s:
         return SyncError("sync-rejected", stderr.strip()[-300:])
     return SyncError("sync-failed", stderr.strip()[-300:])
+
+
+def _is_config(path: str) -> bool:
+    """Settings files (hidden names): the server's copy wins, no conflict copies. A hidden
+    note (".name.md") is a note like the others."""
+    return (path.startswith(".") or path.split("/")[-1].startswith(".")) and not is_hidden_note(path)
 
 
 def conflict_name(path: str, stamp: str, taken) -> str:
@@ -279,7 +287,7 @@ class GitSync:
                 keep = t  # deleted here, changed there: the change is kept
             elif t is None:
                 keep = o  # deleted there, changed here: the change is kept
-            elif o.type != "blob" or t.type != "blob" or path.split("/")[-1].startswith(".") or path.startswith("."):
+            elif o.type != "blob" or t.type != "blob" or _is_config(path):
                 keep = t  # settings: the server's version, no copies
             else:
                 merged = self._merge_text(o, b, t) if b is not None and b.type == "blob" and path.lower().endswith(TEXT_MERGE) else None
@@ -325,7 +333,7 @@ class GitSync:
                 if cur_oid == r.oid:
                     changed.append(path)
                     continue
-                if cur is not None and cur_oid != (o.oid if o else None) and not path.startswith("."):
+                if cur is not None and cur_oid != (o.oid if o else None) and not _is_config(path):
                     copy = conflict_name(path, stamp, lambda c: c in ours or c in result or (self.root / c).exists())
                     (self.root / copy).parent.mkdir(parents=True, exist_ok=True)
                     (self.root / copy).write_bytes(cur)

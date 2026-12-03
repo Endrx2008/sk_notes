@@ -250,7 +250,7 @@ final class Bridge {
             case "fs.stat": return Fs.stat(Fs.path(p, "path"));
             case "fs.exists": return new java.io.File(Fs.path(p, "path")).exists();
             case "fs.list": return Fs.list(Fs.path(p, "path"));
-            case "fs.scan": return Fs.scan(Fs.path(p, "path"), p.optJSONArray("ignore"), p.optBoolean("skipHidden", true));
+            case "fs.scan": return Fs.scan(Fs.path(p, "path"), p.optJSONArray("ignore"), p.optBoolean("skipHidden", true), p.optBoolean("keepHiddenNotes", false));
             case "fs.readText": return Fs.readText(Fs.path(p, "path"), p.optInt("max", 0));
             case "fs.readTexts": return Fs.readTexts(p.optJSONArray("paths"));
             case "fs.readB64": return Fs.readB64(Fs.path(p, "path"));

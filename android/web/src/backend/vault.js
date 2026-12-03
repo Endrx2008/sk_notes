@@ -81,9 +81,9 @@ export class Vault {
   }
 
   // ------------------------------------------------------------- listing
-  /** Every file and folder of the vault (hidden names and sk_notes' own folders left out). */
+  /** Every file and folder of the vault (hidden names and sk_notes' own folders left out, except ".name.md" notes). */
   async scan() {
-    const rows = await native.async('fs.scan', { path: this.root, ignore: IGNORED_DIRS, skipHidden: true });
+    const rows = await native.async('fs.scan', { path: this.root, ignore: IGNORED_DIRS, skipHidden: true, keepHiddenNotes: true });
     const out = [];
     let foreign = false;
     for (const [rel, isDir, size, mtime, ctime] of rows) {
