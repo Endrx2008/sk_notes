@@ -803,6 +803,7 @@
  "skai.enable-desc": "Desactívalo para ocultar todas las funciones de IA. sk_notes funciona igual sin él.",
  "skai.connection": "Conexión",
  "skai.connected": "Conectado a {host}. Modelo de chat: {model}. Modelo de embeddings: {embed}.",
+ "skai.model-not-found": "Modelo no encontrado.",
  "skai.none": "ninguno",
  "skai.check": "Comprobar de nuevo",
  "skai.index": "Índice de la bóveda",

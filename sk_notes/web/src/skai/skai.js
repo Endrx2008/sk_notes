@@ -151,7 +151,8 @@ async function renderSkaiSettings(app, el) {
   new Setting(el).setName(t('skai.enable')).setDesc(t('skai.enable-desc')).addToggle((tg) => tg.setValue(s.get('skaiEnabled') !== false).onChange((v) => s.set('skaiEnabled', v)));
   const st = await app.skai.refreshStatus();
   const info = new Setting(el).setName(t('skai.connection'));
-  info.setDesc(st.online ? t('skai.connected', { host: st.host, model: st.chatModel || '—', embed: st.embedModel || t('skai.none') }) : t('skai.offline-detail', { host: st.host || 'localhost:11434' }));
+  // 'Connected' only once a chat model is really found (Ollama may answer with no model, or SKAI may be off)
+  info.setDesc(st.online && st.chatModel ? t('skai.connected', { host: st.host, model: st.chatModel, embed: st.embedModel || t('skai.none') }) : t('skai.model-not-found'));
   info.addButton((b) => b.setButtonText(t('skai.check')).onClick(() => { el.empty(); renderSkaiSettings(app, el); }));
   const idx = st.index;
   new Setting(el).setName(t('skai.index')).setDesc(idx ? t('skai.index-status', { notes: idx.notes, chunks: idx.chunks, model: idx.model || t('skai.none') }) : t('skai.index-desc'))

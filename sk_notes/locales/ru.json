@@ -803,6 +803,7 @@
  "skai.enable-desc": "Выключите, чтобы скрыть все функции ИИ. sk_notes работает так же и без него.",
  "skai.connection": "Соединение",
  "skai.connected": "Подключено к {host}. Модель чата: {model}. Модель эмбеддингов: {embed}.",
+ "skai.model-not-found": "Модель не найдена.",
  "skai.none": "нет",
  "skai.check": "Проверить снова",
  "skai.index": "Индекс хранилища",

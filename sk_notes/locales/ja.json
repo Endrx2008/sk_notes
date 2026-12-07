@@ -803,6 +803,7 @@
  "skai.enable-desc": "オフにするとすべての AI 機能が非表示になります。なくても sk_notes は同じように動作します。",
  "skai.connection": "接続",
  "skai.connected": "{host} に接続済み。チャットモデル：{model}。埋め込みモデル：{embed}。",
+ "skai.model-not-found": "モデルが見つかりません。",
  "skai.none": "なし",
  "skai.check": "再確認",
  "skai.index": "保管庫のインデックス",

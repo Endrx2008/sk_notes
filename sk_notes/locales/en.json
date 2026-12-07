@@ -803,6 +803,7 @@
  "skai.enable-desc": "Turn off to hide every AI feature. sk_notes works the same without it.",
  "skai.connection": "Connection",
  "skai.connected": "Connected to {host}. Chat model: {model}. Embedding model: {embed}.",
+ "skai.model-not-found": "Model not found.",
  "skai.none": "none",
  "skai.check": "Check again",
  "skai.index": "Vault index",

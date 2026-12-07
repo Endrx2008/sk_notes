@@ -803,6 +803,7 @@
  "skai.enable-desc": "关闭后将隐藏所有 AI 功能。没有它，sk_notes 一样正常工作。",
  "skai.connection": "连接",
  "skai.connected": "已连接到 {host}。对话模型：{model}。嵌入模型：{embed}。",
+ "skai.model-not-found": "未找到模型。",
  "skai.none": "无",
  "skai.check": "重新检查",
  "skai.index": "仓库索引",

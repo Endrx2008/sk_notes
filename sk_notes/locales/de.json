@@ -803,6 +803,7 @@
  "skai.enable-desc": "Ausschalten, um alle KI-Funktionen auszublenden. sk_notes funktioniert ohne genauso.",
  "skai.connection": "Verbindung",
  "skai.connected": "Verbunden mit {host}. Chat-Modell: {model}. Embedding-Modell: {embed}.",
+ "skai.model-not-found": "Modell nicht gefunden.",
  "skai.none": "keins",
  "skai.check": "Erneut prüfen",
  "skai.index": "Tresor-Index",
