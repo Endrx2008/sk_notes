@@ -798,7 +798,7 @@
  "skai.error.cancelled": "Parado.",
  "skai.error.disabled": "O SKAI está desligado.",
  "skai.error.bug": "Algo deu errado: {detail}",
- "skai.settings-intro": "O SKAI é a IA local do Skorpion OS (Ollama neste computador). O sk_notes usa a mesma conexão e o mesmo modelo dos outros aplicativos SKAI: altere-os no SKAI Manager.",
+ "skai.settings-intro": "O SKAI é a IA local do Skorpion OS (Ollama neste computador). O sk_notes usa a mesma conexão dos outros aplicativos SKAI. O modelo é escolhido no SKAI Manager (automático = o modelo instalado com mais parâmetros).",
  "skai.enable": "Usar o SKAI no sk_notes",
  "skai.enable-desc": "Desligue para ocultar todas as funções de IA. O sk_notes funciona igual sem ele.",
  "skai.connection": "Conexão",

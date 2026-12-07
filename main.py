@@ -22,6 +22,13 @@ def main() -> int:
     from sk_notes.app.logging_conf import setup_logging
     setup_logging()
 
+    try:  # list sk_notes in SKAI Manager (writes a small file; never blocks or stops the start-up)
+        from sk_notes.ai import skai_settings
+        skai_settings.register_app("sk_notes", "sk_notes", "Notes: SKAI chat, summaries, questions about the whole vault",
+                                   kinds=("chat", "embedding"), detect=None)
+    except Exception:  # noqa: BLE001
+        pass
+
     if args.uri:
         vault = _vault_for_link(args.uri, args.vault)
         if vault and _forward_link(vault, args.uri):

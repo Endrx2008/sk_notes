@@ -125,12 +125,18 @@ updated cache entry after each save (debounced 300 ms, like autosave).
 
 ## SKAI integration
 
-- Host/model: read `~/.config/skorpion-suite/settings.json` (`ollama_host`,
-  `ollama_model`), defaults `http://localhost:11434` and automatic = the installed chat
-  model with the most parameters (embedding-only models excluded). No separate
-  setting inside sk_notes, only an on/off switch for SKAI features.
-- Embeddings: the installed model with the `embedding` capability (biggest first);
-  if none, vault Q&A falls back to BM25 retrieval from the FTS index.
+- Host: `ollama_host` in `~/.config/skorpion-suite/settings.json`, default
+  `http://localhost:11434`. Models and the on/off switch: `skai_apps.sk_notes` in the same
+  file, written by SKAI Manager and read again on every call (`sk_notes/ai/skai_settings.py`,
+  the shared module copied unchanged). Chat model = the chosen one if installed, else the
+  installed chat model with the most parameters (embedding-only models excluded). No model
+  setting inside sk_notes, only an on/off switch for SKAI features. If SKAI is off in SKAI
+  Manager, chat and embedding raise `no_model` (the shared "AI unavailable" message).
+- Registration: `main.py` calls `register_app("sk_notes", …)` at start; the packages install the
+  same descriptor in `/usr/share/skorpion-suite/apps.d/sk_notes.json`.
+- Embeddings: the chosen embedding model if installed, else the installed model with the
+  `embedding` capability (biggest first); `embed_model: "off"` or none installed: vault Q&A
+  falls back to BM25 retrieval from the FTS index.
 - All answers stream and can be cancelled; edits are proposed as a diff and applied only
   on explicit confirmation; offline Ollama → status bar shows "SKAI offline", no dialogs
   that block work.

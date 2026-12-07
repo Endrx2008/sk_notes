@@ -3,7 +3,7 @@
 # tools/build_tarball.sh and already contains the built web front-end, so no Node.js
 # is needed here.
 pkgname=sk-notes
-pkgver=1.4.1
+pkgver=1.5.0
 pkgrel=1
 pkgdesc="Markdown notes and knowledge base for Skorpion OS, with local AI (SKAI)"
 arch=('any')
@@ -50,6 +50,7 @@ package() {
     install -Dm644 packaging/skorpion-sk-notes.desktop "$pkgdir/usr/share/applications/skorpion-sk-notes.desktop"
     sed -e "s/@VERSION@/$pkgver/" -e "s/@DATE@/$(date -u +%Y-%m-%d)/" packaging/skorpion-sk-notes.metainfo.xml \
         | install -Dm644 /dev/stdin "$pkgdir/usr/share/metainfo/skorpion-sk-notes.metainfo.xml"
+    install -Dm644 packaging/skorpion-suite/apps.d/sk_notes.json "$pkgdir/usr/share/skorpion-suite/apps.d/sk_notes.json"  # listed in SKAI Manager
     install -Dm644 sk_notes/web/logo.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/skorpion-sk-notes.svg"
     install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
     install -Dm644 THIRD_PARTY_LICENSES.md "$pkgdir/usr/share/licenses/$pkgname/THIRD_PARTY_LICENSES.md"

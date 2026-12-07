@@ -1,6 +1,7 @@
-"""Ollama REST client, connected exactly like the other SK apps:
-host/model from ~/.config/skorpion-suite/settings.json, automatic model = the
-installed chat model with the most parameters. Standard library only."""
+"""Ollama REST client, connected exactly like the other SK apps: the host comes from
+~/.config/skorpion-suite/settings.json and the models from what SKAI Manager chose for
+sk_notes (skai_settings.app_config). Automatic model = the installed model with the most
+parameters; the choice and the on/off switch are re-read on every call. Standard library only."""
 
 from __future__ import annotations
 
@@ -13,7 +14,9 @@ import time
 from typing import Iterator
 
 from ..app.config import read_suite_ollama
+from . import skai_settings
 
+APP_ID = "sk_notes"  # the id in SKAI Manager (skai_apps.sk_notes)
 LIST_TIMEOUT = 4
 MAX_LINE = 4 * 1024 * 1024  # one streamed JSON line
 INACTIVITY_TIMEOUT = 600  # seconds without a streamed token before giving up
@@ -61,6 +64,19 @@ class Ollama:
     @staticmethod
     def config() -> tuple[str, str]:
         return read_suite_ollama()
+
+    @staticmethod
+    def skai() -> dict:
+        """What SKAI Manager chose for sk_notes (read from the file on every call)."""
+        return skai_settings.app_config(APP_ID)
+
+    def enabled(self) -> bool:
+        return bool(self.skai()["enabled"])
+
+    def _require_enabled(self) -> None:
+        """SKAI turned off in SKAI Manager: same path as "no model" (the shared "AI unavailable" message)."""
+        if not self.enabled():
+            raise OllamaError("no_model", "disabled")
 
     def _url(self, path: str) -> str:
         return self.config()[0].rstrip("/") + path
@@ -123,30 +139,48 @@ class Ollama:
         return caps
 
     def chat_model(self) -> str:
-        """Model the suite settings name when it is installed, else the biggest installed chat model.
-        (SKAI Manager writes the name; a model removed later with 'ollama rm', or missing on a remote PC,
-        must not leave SKAI asking for a model that is not there.)"""
-        configured = self.config()[1]
+        """Model chosen for sk_notes in SKAI Manager when it is installed, else the biggest installed chat model.
+        (A model removed later with 'ollama rm', or missing on a remote PC, must not leave SKAI asking for a
+        model that is not there.) Raises no_model when SKAI is off or no chat model is installed."""
+        self._require_enabled()
+        configured = self.skai()["chat_model"]
         models = self.models()
+        chat = [m for m in models if "completion" in m["capabilities"] or "embedding" not in m["capabilities"]]
         if configured:
-            names = {m["name"] for m in models}
-            if configured in names or f"{configured}:latest" in names:
-                return configured
+            names = {m["name"] for m in chat}  # an embedding model can't chat: never taken, even when chosen
+            for candidate in (configured, f"{configured}:latest"):
+                if candidate in names:
+                    return candidate
             if self._missing_logged != configured:
                 self._missing_logged = configured
-                log.warning("model %r of the suite settings is not installed: using the biggest one", configured)
-        chat = [m for m in models if "completion" in m["capabilities"] or "embedding" not in m["capabilities"]]
+                log.warning("model %r chosen in SKAI Manager is not installed: using the biggest one", configured)
         if not chat:
             raise OllamaError("no_model")
         return max(chat, key=lambda m: parameter_count(m["parameter_size"]))["name"]
 
     def embed_model(self) -> str | None:
-        emb = [m for m in self.models() if "embedding" in m["capabilities"]]
+        """None when SKAI is off, the embedding model is "off" in SKAI Manager, or none is installed (keyword search
+        then); else the chosen model when installed, else the biggest installed embedding model."""
+        if not self.enabled():
+            return None
+        configured = self.skai()["embed_model"]
+        if configured == skai_settings.EMBED_OFF:
+            return None
+        models = self.models()
+        if configured:
+            names = {m["name"] for m in models}
+            for candidate in (configured, f"{configured}:latest"):
+                if candidate in names:
+                    return candidate
+        emb = [m for m in models if "embedding" in m["capabilities"]]
         if not emb:
             return None
         return max(emb, key=lambda m: parameter_count(m["parameter_size"]))["name"]
 
     def status(self) -> dict:
+        if not self.enabled():  # off in SKAI Manager: nothing is asked of Ollama; no chat model = "AI unavailable"
+            return {"online": True, "disabled": True, "host": self.config()[0], "chatModel": "", "embedModel": "",
+                    "models": []}
         try:
             models = self.models(refresh=True)
         except OllamaError as exc:
@@ -162,6 +196,7 @@ class Ollama:
     def chat_stream(self, messages: list[dict], *, model: str | None = None, cancel: threading.Event | None = None,
                     json_mode: bool = False, options: dict | None = None) -> Iterator[str]:
         """Yield content pieces as they arrive. Raises OllamaError (kind) on failure."""
+        self._require_enabled()
         model = model or self.chat_model()
         payload: dict = {"model": model, "messages": messages, "stream": True}
         if json_mode:
@@ -221,6 +256,7 @@ class Ollama:
         return "".join(self.chat_stream(messages, **kw)).strip()
 
     def embed(self, texts: list[str], model: str | None = None) -> list[list[float]]:
+        self._require_enabled()
         model = model or self.embed_model()
         if not model:
             raise OllamaError("no_model", "embedding")

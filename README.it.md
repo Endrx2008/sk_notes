@@ -56,7 +56,7 @@ spesa…), il grafo. Compilazione, firma,
 test e differenze del telefono: [android/README.it.md](android/README.it.md).
 
 ```sh
-npm ci && sh android/build.sh   # → android/dist/sk_notes-1.4.1.apk
+npm ci && sh android/build.sh   # → android/dist/sk_notes-1.5.0.apk
 ```
 
 ## Installazione
@@ -64,7 +64,7 @@ npm ci && sh android/build.sh   # → android/dist/sk_notes-1.4.1.apk
 ### Skorpion OS / Debian
 
 ```sh
-sudo apt install ./sk-notes_1.4.1_all.deb      # pacchetto creato da tools/build_deb.sh
+sudo apt install ./sk-notes_1.5.0_all.deb      # pacchetto creato da tools/build_deb.sh
 sk-notes
 ```
 
@@ -79,7 +79,7 @@ python3 main.py                 # oppure: python3 main.py --vault ~/Note
 ### Arch / Skorpion OS Mantis
 
 ```sh
-sh tools/build_tarball.sh       # dist/sk_notes-1.4.1.tar.gz + dist/PKGBUILD (con checksum)
+sh tools/build_tarball.sh       # dist/sk_notes-1.5.0.tar.gz + dist/PKGBUILD (con checksum)
 cd dist && makepkg -si
 ```
 
@@ -114,12 +114,17 @@ passate ai plugin della community che le gestiscono.
 
 ## SKAI (IA locale)
 
-sk_notes si collega a Ollama esattamente come le altre app SK: host e modello vengono da
-`~/.config/skorpion-suite/settings.json` (`ollama_host`, `ollama_model`; modello vuoto significa
-*il modello di chat installato con più parametri*). In sk_notes non c'è un'impostazione separata
-per host o modello, solo un interruttore (Impostazioni → SKAI). Le domande su tutto il vault
-usano il modello di embedding installato, se c'è (per esempio `all-minilm`, `nomic-embed-text`),
-altrimenti la ricerca per parole chiave. Senza Ollama, o senza un modello, sk_notes funziona
+sk_notes si collega a Ollama esattamente come le altre app SK: l'host viene da
+`~/.config/skorpion-suite/settings.json` (`ollama_host`). I modelli si scelgono solo in SKAI
+Manager (voce `skai_apps.sk_notes`: acceso/spento, modello di chat, modello di embedding;
+automatico significa *il modello installato con più parametri*, e il modello di embedding si
+può disattivare). In sk_notes non c'è un'impostazione del modello, solo un interruttore
+(Impostazioni → SKAI); la scelta viene riletta a ogni uso, quindi una modifica in SKAI Manager
+vale senza riavviare. Se SKAI è spento lì, le funzioni SKAI non partono e sk_notes mostra il
+messaggio "IA non disponibile". Le domande su tutto il vault usano il modello di embedding, se
+c'è (per esempio `all-minilm`, `nomic-embed-text`), altrimenti la ricerca per parole chiave.
+All'avvio sk_notes si registra in SKAI Manager (i pacchetti installano anche
+`/usr/share/skorpion-suite/apps.d/sk_notes.json`). Senza Ollama, o senza un modello, sk_notes funziona
 normalmente: la barra di stato dice "IA non disponibile" e il pannello SKAI mostra lo stesso messaggio
 di tutti gli strumenti SKAI ("Le funzioni IA sono disattivate…").
 

@@ -1,0 +1,9 @@
+{
+  "id": "sk_notes",
+  "name": "sk_notes",
+  "description": "Notes: SKAI chat, summaries, questions about the whole vault",
+  "models": [
+    "chat",
+    "embedding"
+  ]
+}

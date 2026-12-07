@@ -798,7 +798,7 @@
  "skai.error.cancelled": "已停止。",
  "skai.error.disabled": "SKAI 已关闭。",
  "skai.error.bug": "出现问题：{detail}",
- "skai.settings-intro": "SKAI 是 Skorpion OS 的本地 AI（本机上的 Ollama）。sk_notes 使用与其他 SKAI 应用相同的连接和模型：请在 SKAI Manager 中更改。",
+ "skai.settings-intro": "SKAI 是 Skorpion OS 的本地 AI（本机上的 Ollama）。sk_notes 使用与其他 SKAI 应用相同的连接。模型在 SKAI Manager 中选择（自动 = 已安装且参数最多的模型）。",
  "skai.enable": "在 sk_notes 中使用 SKAI",
  "skai.enable-desc": "关闭后将隐藏所有 AI 功能。没有它，sk_notes 一样正常工作。",
  "skai.connection": "连接",

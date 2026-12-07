@@ -798,7 +798,7 @@
  "skai.error.cancelled": "Остановлено.",
  "skai.error.disabled": "SKAI выключен.",
  "skai.error.bug": "Что-то пошло не так: {detail}",
- "skai.settings-intro": "SKAI — локальный ИИ Skorpion OS (Ollama на этом компьютере). sk_notes использует то же соединение и ту же модель, что и другие приложения SKAI: меняйте их в SKAI Manager.",
+ "skai.settings-intro": "SKAI — локальный ИИ Skorpion OS (Ollama на этом компьютере). sk_notes использует то же соединение, что и другие приложения SKAI. Модель выбирается в SKAI Manager (автоматически = установленная модель с наибольшим числом параметров).",
  "skai.enable": "Использовать SKAI в sk_notes",
  "skai.enable-desc": "Выключите, чтобы скрыть все функции ИИ. sk_notes работает так же и без него.",
  "skai.connection": "Соединение",

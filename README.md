@@ -52,7 +52,7 @@ when chosen, and a notice when a newer release is on GitHub. Phones and tablets 
 does its own way: [android/README.md](android/README.md).
 
 ```sh
-npm ci && sh android/build.sh   # → android/dist/sk_notes-1.4.1.apk
+npm ci && sh android/build.sh   # → android/dist/sk_notes-1.5.0.apk
 ```
 
 ## Install
@@ -60,7 +60,7 @@ npm ci && sh android/build.sh   # → android/dist/sk_notes-1.4.1.apk
 ### Skorpion OS / Debian
 
 ```sh
-sudo apt install ./sk-notes_1.4.1_all.deb      # package built by tools/build_deb.sh
+sudo apt install ./sk-notes_1.5.0_all.deb      # package built by tools/build_deb.sh
 sk-notes
 ```
 
@@ -75,7 +75,7 @@ python3 main.py                 # or: python3 main.py --vault ~/Notes
 ### Arch / Skorpion OS Mantis
 
 ```sh
-sh tools/build_tarball.sh       # dist/sk_notes-1.4.1.tar.gz + dist/PKGBUILD (with checksum)
+sh tools/build_tarball.sh       # dist/sk_notes-1.5.0.tar.gz + dist/PKGBUILD (with checksum)
 cd dist && makepkg -si
 ```
 
@@ -110,12 +110,16 @@ community plugins that register a handler for them.
 
 ## SKAI (local AI)
 
-sk_notes connects to Ollama exactly like the other SK apps: host and model come from
-`~/.config/skorpion-suite/settings.json` (`ollama_host`, `ollama_model`; an empty model means
-*the installed chat model with the most parameters*). There is no separate host/model setting
-in sk_notes, only an on/off switch (Settings → SKAI). Questions about the whole vault use the
-installed embedding model if there is one (e.g. `all-minilm`, `nomic-embed-text`), otherwise
-keyword search. Without Ollama, or without a model, sk_notes works normally: the status bar says "AI
+sk_notes connects to Ollama exactly like the other SK apps: the host comes from
+`~/.config/skorpion-suite/settings.json` (`ollama_host`). The models are chosen only in SKAI
+Manager (entry `skai_apps.sk_notes`: on/off, chat model, embedding model; automatic means
+*the installed model with the most parameters*, and the embedding model can be turned off).
+sk_notes has no model setting of its own, only an on/off switch (Settings → SKAI), and reads
+the choice again on every use, so a change in SKAI Manager applies without a restart. When
+SKAI is turned off there, SKAI features do not run and sk_notes shows the "AI unavailable"
+message. Questions about the whole vault use the embedding model if there is one (e.g.
+`all-minilm`, `nomic-embed-text`), otherwise keyword search. At start-up sk_notes registers
+itself in SKAI Manager (the packages also install `/usr/share/skorpion-suite/apps.d/sk_notes.json`). Without Ollama, or without a model, sk_notes works normally: the status bar says "AI
 unavailable" and the SKAI panel shows the same message as every SKAI tool ("AI features are disabled…").
 
 ## Keyboard

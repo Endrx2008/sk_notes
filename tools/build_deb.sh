@@ -50,6 +50,7 @@ chmod 755 "$STAGE/usr/bin/sk-notes"
 install -m 644 packaging/skorpion-sk-notes.desktop "$STAGE/usr/share/applications/"
 sed -e "s/@VERSION@/$VERSION/" -e "s/@DATE@/$(date -u +%Y-%m-%d)/" packaging/skorpion-sk-notes.metainfo.xml \
     > "$STAGE/usr/share/metainfo/skorpion-sk-notes.metainfo.xml"
+install -D -m 644 packaging/skorpion-suite/apps.d/sk_notes.json "$STAGE/usr/share/skorpion-suite/apps.d/sk_notes.json"  # listed in SKAI Manager
 install -m 644 sk_notes/web/logo.svg "$STAGE/usr/share/icons/hicolor/scalable/apps/skorpion-sk-notes.svg"
 install -m 644 README.md THIRD_PARTY_LICENSES.md "$STAGE/usr/share/doc/sk-notes/"
 cat > "$STAGE/usr/share/doc/sk-notes/copyright" <<TXT
