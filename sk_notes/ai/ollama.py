@@ -166,13 +166,12 @@ class Ollama:
         configured = self.skai()["embed_model"]
         if configured == skai_settings.EMBED_OFF:
             return None
-        models = self.models()
+        emb = [m for m in self.models() if "embedding" in m["capabilities"]]
         if configured:
-            names = {m["name"] for m in models}
+            names = {m["name"] for m in emb}  # a chat model can't embed: never taken, even when chosen
             for candidate in (configured, f"{configured}:latest"):
                 if candidate in names:
                     return candidate
-        emb = [m for m in models if "embedding" in m["capabilities"]]
         if not emb:
             return None
         return max(emb, key=lambda m: parameter_count(m["parameter_size"]))["name"]
