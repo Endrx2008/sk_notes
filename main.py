@@ -49,10 +49,11 @@ def main() -> int:
     from sk_notes.app.application import SkNotesApp
     app = SkNotesApp(qapp, vault_path=args.vault, safe_mode=args.safe_mode)
     log.debug("startup: app and vault at %.2fs", process_age() or 0)
-    win = app.new_window()
+    win = app.new_window(vault_screen=app.service is None)
     win.view.setZoomFactor(app.settings.zoom)
     win.load("" if app.service else "vaults")
     win.show()
+    win.place_vault_screen()
     log.debug("startup: window shown at %.2fs", process_age() or 0)
     if args.uri:
         app.handle_uri(args.uri)  # delivered once the page is ready

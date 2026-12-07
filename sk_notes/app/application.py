@@ -12,7 +12,7 @@ import threading
 import time
 from pathlib import Path
 
-from PyQt6.QtCore import QFileSystemWatcher, QObject, QTimer, QUrl, pyqtSignal
+from PyQt6.QtCore import QFileSystemWatcher, QObject, Qt, QTimer, QUrl, pyqtSignal
 from PyQt6.QtGui import QDesktopServices, QIcon, QKeySequence, QShortcut
 from PyQt6.QtNetwork import QLocalServer
 from PyQt6.QtWidgets import QApplication, QMainWindow
@@ -102,11 +102,19 @@ class Page(QWebEnginePage):
             log.warning("JS %s:%s %s", source.rsplit("/", 1)[-1], line, message)
 
 
+# The vault screen (no vault open yet: create or choose one) is a small window of this fixed size,
+# centred on the screen. A fixed size makes i3 and Hyprland float it like a dialog instead of tiling
+# it; once a vault opens, a normal window takes its place (SkNotesApp.leave_vault_screen).
+VAULT_SCREEN_SIZE = (940, 600)
+
+
 class MainWindow(QMainWindow):
-    def __init__(self, app: "SkNotesApp", popout: bool = False, boot: bool = True):
+    def __init__(self, app: "SkNotesApp", popout: bool = False, boot: bool = True,
+                 vault_screen: bool = False):
         super().__init__()
         self.app = app
         self.popout = popout
+        self.vault_screen = vault_screen
         self.view = QWebEngineView(self)
         self.view.setPage(Page(app.profile, app, self.view, boot=boot))
         self.view.page().setBackgroundColor(Qt_color(app.theme))
@@ -119,12 +127,38 @@ class MainWindow(QMainWindow):
         sc = QShortcut(QKeySequence("Ctrl+Shift+I"), self)
         sc.activated.connect(self.toggle_devtools)
         geo = app.settings.window
-        if geo.get("w") and not popout:
+        if vault_screen:
+            self._fit_vault_screen()
+        elif geo.get("w") and not popout:
             self.resize(geo["w"], geo["h"])
             if geo.get("max"):
                 self.showMaximized()
         else:
             self.resize(1200, 800)
+
+    def _screen(self):
+        from PyQt6.QtGui import QCursor, QGuiApplication
+        return QGuiApplication.screenAt(QCursor.pos()) or QGuiApplication.primaryScreen()
+
+    def _fit_vault_screen(self) -> None:
+        w, h = VAULT_SCREEN_SIZE
+        screen = self._screen()
+        if screen:  # small screens: never larger than the screen
+            area = screen.availableGeometry()
+            w, h = min(w, int(area.width() * 0.95)), min(h, int(area.height() * 0.95))
+        self.setFixedSize(w, h)
+
+    def place_vault_screen(self) -> None:
+        """Centre the vault screen on the screen under the mouse. On X11 (i3) the window moves
+        itself; on Wayland a window cannot, the compositor centres floating windows."""
+        from PyQt6.QtGui import QGuiApplication
+        if not self.vault_screen or QGuiApplication.platformName().startswith("wayland"):
+            return
+        screen = self._screen()
+        if screen:
+            frame = self.frameGeometry()
+            frame.moveCenter(screen.availableGeometry().center())
+            self.move(frame.topLeft())
 
     def load(self, hash_part: str = "") -> None:
         self.view.setUrl(QUrl("skn://app/index.html" + (("#" + hash_part) if hash_part else "")))
@@ -139,7 +173,7 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event):  # noqa: N802 - Qt API
         if self._closing_ok:
-            if not self.popout:
+            if not self.popout and not self.vault_screen:  # the vault screen's size is fixed
                 self.app.settings.window = {"w": self.width(), "h": self.height(), "max": self.isMaximized()}
                 self.app.settings.save()
             event.accept()
@@ -170,6 +204,7 @@ def Qt_color(theme: str):  # noqa: N802
 
 class SkNotesApp(QObject):
     event_ready = pyqtSignal(str, str)  # name, json (thread-safe hop to the UI thread)
+    vault_opened_here = pyqtSignal()  # a vault opened in the vault screen (any thread)
 
     def __init__(self, qapp: QApplication, vault_path: str | None = None, safe_mode: bool = False):
         super().__init__()
@@ -190,6 +225,7 @@ class SkNotesApp(QObject):
         self.uri_server: QLocalServer | None = None
         self.api = Api()
         self.event_ready.connect(self._deliver)
+        self.vault_opened_here.connect(self.leave_vault_screen, Qt.ConnectionType.QueuedConnection)
 
         storage = config.cache_dir() / "webengine"
         self.profile = QWebEngineProfile("sk_notes", qapp)
@@ -386,8 +422,25 @@ class SkNotesApp(QObject):
         return bool(self.network_plugins)
 
     # ------------------------------------------------------------------ windows
-    def new_window(self, popout: bool = False, boot: bool = True) -> MainWindow:
-        w = MainWindow(self, popout=popout, boot=boot)
+    def leave_vault_screen(self) -> None:
+        """A vault was opened in the small vault screen: a normal window (tiled on i3 and Hyprland,
+        saved size) shows it and the vault screen closes."""
+        small = [w for w in self.windows if w.vault_screen]
+        if not small:
+            return
+        win = self.new_window()
+        win.view.setZoomFactor(self.settings.zoom)
+        win.load("")
+        win.show()
+        for w in small:
+            w._closing_ok = True
+            w.close()
+            if w in self.windows:
+                self.windows.remove(w)  # no more events for it
+            w.deleteLater()
+
+    def new_window(self, popout: bool = False, boot: bool = True, vault_screen: bool = False) -> MainWindow:
+        w = MainWindow(self, popout=popout, boot=boot, vault_screen=vault_screen)
         self.windows.append(w)
         w.destroyed.connect(lambda *_: self.windows.remove(w) if w in self.windows else None)
         if self.service:
@@ -418,8 +471,10 @@ class SkNotesApp(QObject):
 
     # ------------------------------------------------------------------ theme
     def _watch_theme(self) -> None:
+        # the file, its folder (the launcher replaces the file) and the config folder above it
+        # (pylauncher_settings does not exist until a SKAI app switches the theme the first time)
         f = config.SKAI_THEME_FILE
-        for p in (str(f), str(f.parent)):
+        for p in (str(f), str(f.parent), str(f.parent.parent)):
             if Path(p).exists() and p not in self.theme_watch.files() + self.theme_watch.directories():
                 self.theme_watch.addPath(p)
 

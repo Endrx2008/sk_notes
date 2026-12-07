@@ -209,12 +209,17 @@ def register(app) -> None:
                 return {"opened": "new-window"}
             if p.get("password") is None:
                 raise ApiError("vault-locked", blob)
+            def attached(v):
+                res = {"opened": "here", **cs.attach(v)}
+                app.vault_opened_here.emit()  # the vault screen gives way to a normal window
+                return res
             return cs.in_background(lambda: crypt.unlock_vault(blob, p.get("password"), cs.where(blob)),
-                                    lambda v: {"opened": "here", **cs.attach(v)})
+                                    attached)
         if not Path(path).is_dir():
             raise ApiError("not-a-folder", path)
         if app.service is None:
             res = app.open_vault(path)
+            app.vault_opened_here.emit()  # the vault screen gives way to a normal window
             return {"opened": "here", **res}
         if str(app.vault_root()) == str(Path(path).resolve()):
             return {"opened": "already"}

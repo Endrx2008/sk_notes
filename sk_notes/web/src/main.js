@@ -23,7 +23,8 @@ async function boot() {
     document.body.addClass('is-vault-manager');
     onBackend('skai-theme', (d) => applyTheme(d.theme, 'skai'));
     const { renderVaultManager } = await import('./ui/vaults.js');
-    renderVaultManager(root.createDiv('vault-manager-page'), { locked: info.locked?.path || null });
+    // the page centres the vault box (860×520): the box is a child, not the page itself
+    renderVaultManager(root.createDiv('vault-manager-page').createDiv(), { locked: info.locked?.path || null });
     document.title = t('vaults.title') + ' – sk_notes';
     return;
   }
