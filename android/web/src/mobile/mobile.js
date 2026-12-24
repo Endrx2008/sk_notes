@@ -30,6 +30,7 @@ import { t } from '@desktop/core/i18n.js';
 import { installCryptUi } from './crypt-ui.js';
 import { installSpell } from './spell/index.js';
 import { checkUpdate } from './update.js';
+import { checkOldApp } from './old-app.js';
 import { installForeign } from './foreign.js';
 import { installExternalNotice } from './external-notice.js';
 import { themeLooks, applyUiFont } from './appearance.js';
@@ -200,6 +201,7 @@ export function installMobile(app, info) {
     installSpell(app);
     installForeign(app);
     setTimeout(() => checkUpdate(app), 1500); // after the start, never in its way
+    checkOldApp(app);
     tidyCommands(app);
     syncBars(app);
     // a link sk_notes was started with (from another app or a home-screen shortcut)

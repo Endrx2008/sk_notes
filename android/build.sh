@@ -23,6 +23,9 @@ cd "$HERE"
 SDK=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/android-sdk}}
 MIN_SDK=26
 TARGET_SDK=35
+# The name Android knows the app by. Up to 1.5.2 it was org.skorpion.sknotes (still the name of the
+# Java package): the key of that app was lost, and only the same key can update an app.
+APP_ID=org.skorpion.sknotes2
 DEV=""
 [ "${1:-}" = "--dev" ] && DEV="--dev"
 
@@ -51,7 +54,7 @@ echo "== resources"
 rm -rf "$OUT/res.zip" "$OUT/gen" "$OUT/classes" "$OUT/dex" "$OUT/unsigned.apk" "$OUT/aligned.apk"
 mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/dex" "$HERE/dist"
 "$BT/aapt2" compile --dir app/res -o "$OUT/res.zip"
-"$BT/aapt2" link -o "$OUT/unsigned.apk" -I "$JAR" --manifest app/AndroidManifest.xml \
+"$BT/aapt2" link -o "$OUT/unsigned.apk" -I "$JAR" --manifest app/AndroidManifest.xml --rename-manifest-package "$APP_ID" \
   --min-sdk-version "$MIN_SDK" --target-sdk-version "$TARGET_SDK" --version-code "$CODE" --version-name "$VERSION" \
   -A "$OUT/assets" --java "$OUT/gen" "$OUT/res.zip"
 

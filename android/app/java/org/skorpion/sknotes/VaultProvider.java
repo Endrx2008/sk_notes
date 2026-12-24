@@ -23,7 +23,7 @@ import java.util.List;
  * The app's private storage is never handed out.
  */
 public final class VaultProvider extends ContentProvider {
-    static final String AUTHORITY = "org.skorpion.sknotes.files";
+    static final String AUTHORITY = "org.skorpion.sknotes2.files";
 
     static Uri uriFor(File f) {
         String token = Base64.encodeToString(f.getPath().getBytes(StandardCharsets.UTF_8), Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING);

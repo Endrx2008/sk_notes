@@ -14,7 +14,7 @@ const arg = (name, dflt) => { const i = process.argv.indexOf('--' + name); retur
 const assets = path.resolve(arg('assets', path.join(here, '..', '..', '..', 'build', 'assets')));
 const data = path.resolve(arg('data', path.join(here, 'data')));
 const port = Number(arg('port', 8765));
-const state = { confirm: arg('confirm', 'yes') === 'yes', storage: arg('storage', 'granted') === 'granted', dark: arg('theme', 'dark') === 'dark', log: [], pick: arg('pick', '') };
+const state = { confirm: arg('confirm', 'yes') === 'yes', storage: arg('storage', 'granted') === 'granted', dark: arg('theme', 'dark') === 'dark', log: [], pick: arg('pick', ''), oldApp: arg('old-app', 'no') === 'yes', sdk: Number(arg('sdk', 34)) };
 const dirs = { private: path.join(data, 'private'), cache: path.join(data, 'cache'), appVaults: path.join(data, 'app-vaults'), shared: path.join(data, 'shared') };
 for (const d of Object.values(dirs)) fs.mkdirSync(d, { recursive: true });
 fs.mkdirSync(path.join(dirs.shared, 'Documents'), { recursive: true });
@@ -41,7 +41,7 @@ Object.assign(native.methods, {
   'fs.roots': () => ({ ...dirs, shared: state.storage ? dirs.shared : null, documents: state.storage ? path.join(dirs.shared, 'Documents') : null, volumes: [] }),
   'perm.storage': () => ({ granted: state.storage, canAsk: true }),
   'perm.requestStorage': () => { state.storage = true; return true; },
-  'app.device': () => ({ dark: state.dark, sdk: 34, model: 'test bench', webview: '120.0', insets: { top: 0, bottom: 0 } }),
+  'app.device': () => ({ dark: state.dark, sdk: state.sdk, model: 'test bench', webview: '120.0', insets: { top: 0, bottom: 0 } }),
   'app.ready': () => true,
   'app.exit': () => true,
   'app.background': () => { state.log.push(['background']); return true; },
@@ -53,7 +53,8 @@ Object.assign(native.methods, {
   'sys.openPath': (p) => { state.log.push(['openPath', p.path]); return true; },
   'sys.openFolder': (p) => { state.log.push(['openFolder', p.path]); return true; },
   'sys.share': (p) => { state.log.push(['share', p.title || p.path || p.text]); return true; },
-  'sys.hasApp': () => false,
+  'sys.hasApp': (p) => state.oldApp && p.packages.includes('org.skorpion.sknotes'), // --old-app yes: the first sk_notes is installed
+  'sys.removeOldApp': () => { state.oldApp = false; return true; },
   // reminders and home-screen widgets (MainActivity/Reminders/Widgets.java): kept in files to look at
   'reminders.set': (p) => { fs.writeFileSync(path.join(dirs.private, 'reminders.json'), JSON.stringify(p, null, 1)); state.log.push(['reminders', p.items.length]); return true; },
   'reminders.permission': () => { state.log.push(['notifyPermission']); return true; },

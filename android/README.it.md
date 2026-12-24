@@ -145,6 +145,18 @@ con un pulsante **Aggiorna**; se viene ignorato non ricompare, ma un pulsante ar
 fondo alle impostazioni. Entrambi aprono nel browser l'APK della release, che lo scarica e lo passa al programma
 di installazione di Android.
 
+## Una nuova app dalla 1.6.0
+
+La chiave che firmava l'app fino alla 1.5.2 è andata persa, e Android aggiorna un'app solo con la stessa
+chiave. Dalla 1.6.0 sk_notes è un'altra app per Android (`org.skorpion.sknotes2`, `APP_ID` in `build.sh`; il
+pacchetto Java mantiene il suo nome), installata accanto alla vecchia (`org.skorpion.sknotes`). Finché la
+vecchia c'è, una pagina a ogni avvio (`web/src/mobile/old-app.js`, `web/src/backend/routes-old-app.js`) si
+scusa, trova i vault nella memoria del dispositivo (le loro impostazioni sono nella cartella, `.sk_notes`) e
+propone di rimuovere la vecchia app. I vault nella cartella della vecchia app vengono copiati fino ad Android
+10; da Android 11 nessuna app può leggerli, quindi la pagina spiega come portarli fuori come vault cifrato.
+Nulla della vecchia app viene modificato; ciò che teneva per sé (lingua, indirizzo di SKAI, password di Git,
+cronologia, permessi dei plugin) non si può leggere e va impostato di nuovo.
+
 ## Sincronizzazione con GitHub, GitLab o un altro server Git
 
 Impostazioni → Sincronizzazione (proposta anche una volta nella Home). L'utente indica un sito, un nome e una

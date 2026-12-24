@@ -140,6 +140,18 @@ At every start the app asks the public GitHub API for the latest release of this
 stays at the bottom of the settings. Both open the release's APK in the browser, which downloads it
 and hands it to Android's installer.
 
+## A new app since 1.6.0
+
+The key that signed the app up to 1.5.2 was lost, and Android updates an app only with the same key.
+Since 1.6.0 sk_notes is another app for Android (`org.skorpion.sknotes2`, `APP_ID` in `build.sh`; the
+Java package keeps its name), installed beside the old one (`org.skorpion.sknotes`). While the old one
+is there, a page at every start (`web/src/mobile/old-app.js`, `web/src/backend/routes-old-app.js`)
+apologises, finds the vaults in the device storage (their settings are in their folder, `.sk_notes`)
+and offers to remove the old app. Vaults in the old app's own folder are copied up to Android 10; from
+Android 11 no app may read them, so the page explains how to take them out as an encrypted vault file.
+Nothing of the old app is changed; what it kept for itself (language, SKAI address, Git password,
+history, plugin permissions) cannot be read and is set again.
+
 ## Sync with GitHub, GitLab or another Git server
 
 Settings → Sync (also proposed once on Home). The user gives a site, a name and a password or

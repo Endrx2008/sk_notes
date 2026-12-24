@@ -15,8 +15,12 @@
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- to offer the removal of the first sk_notes app (Android asks the user) -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
     <queries>
+        <!-- the first sk_notes app: is it still installed? -->
+        <package android:name="org.skorpion.sknotes" />
         <!-- sync apps the sync panel looks for -->
         <package android:name="com.github.catfriend1.syncthingandroid" />
         <package android:name="com.github.catfriend1.syncthingfork" />
@@ -106,7 +110,7 @@
         <!-- hands single vault files to other apps ("open in default app", "share") -->
         <provider
             android:name=".VaultProvider"
-            android:authorities="org.skorpion.sknotes.files"
+            android:authorities="org.skorpion.sknotes2.files"
             android:exported="false"
             android:grantUriPermissions="true" />
     </application>

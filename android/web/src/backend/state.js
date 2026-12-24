@@ -21,6 +21,7 @@ const DEFAULTS = {
   ollamaModel: '', // '' = automatic: the biggest installed chat model
   pendingUri: '', // a link to show after switching to the vault it names
   cryptLockAfter: 5, // minutes away from the app before an encrypted vault locks itself (0 = at once, -1 = never)
+  oldApp: {}, // the move from the first app (routes-old-app.js): {connected, copied: {source: copy}}
   cryptNotes: null, // what to tell once after an encrypted vault was opened (conflict copies, a save cut short)
 };
 

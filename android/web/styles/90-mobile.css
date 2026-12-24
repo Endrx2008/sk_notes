@@ -620,3 +620,8 @@ body.is-mobile .canvas-edge-hit { stroke-width: calc(34px / var(--canvas-zoom, 1
 /* find and replace in a note (editor/find-panel.js): the replacement has a row of its own */
 body.is-phone .sk-find-row.mod-replace { flex-wrap: wrap; justify-content: flex-end; }
 body.is-phone .sk-find-row.mod-replace .sk-find-input { flex: 1 1 100% !important; }
+
+/* the first sk_notes app is still installed (mobile/old-app.js) */
+.mod-old-app h4 { margin: 18px 0 4px; }
+.mod-old-app p, .mod-old-app ol { margin: 6px 0; line-height: 1.45; }
+.mod-old-app .old-app-result:not(:empty) { color: var(--sk-accent); font-weight: 600; }

@@ -18,6 +18,7 @@ import { registerSpell } from './routes-spell.js';
 import { registerSync } from './routes-sync.js';
 import { registerUpdate } from './routes-update.js';
 import { registerTrash } from './routes-trash.js';
+import { registerOldApp } from './routes-old-app.js';
 import { VaultService } from './service.js';
 import * as crypt from './vault-crypt.js';
 import { installAutoLock } from './vault-lock.js';
@@ -215,6 +216,7 @@ async function start() {
     registerUpdate();
     registerTrash();
     registerMobile();
+    registerOldApp();
     registered = true;
   }
   loadSettings();

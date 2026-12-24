@@ -323,6 +323,7 @@ final class Bridge {
             case "sys.openPath": return act.openPath(Fs.path(p, "path"));
             case "sys.openFolder": return act.openFolder(Fs.path(p, "path"));
             case "sys.share": return act.share(p.optString("text", ""), p.optString("path", ""), p.optString("title", ""));
+            case "sys.removeOldApp": return act.removeOldApp();
             case "sys.hasApp": return act.hasApp(p.optJSONArray("packages"));
 
             // ---- secrets (the password or token of the Git sync)

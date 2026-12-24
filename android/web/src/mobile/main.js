@@ -31,6 +31,7 @@ async function boot() {
     renderStartScreen(root.createDiv('vault-manager-page'), info);
     document.title = t('vaults.title') + ' – sk_notes';
     call('app.ready').catch(() => {});
+    import('./old-app.js').then((m) => m.checkOldApp());
     return;
   }
   const [{ App }, plugins, skai, extras, mobile] = await Promise.all([

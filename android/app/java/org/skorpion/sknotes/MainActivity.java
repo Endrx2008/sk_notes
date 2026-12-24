@@ -849,6 +849,16 @@ public final class MainActivity extends Activity {
         }
     }
 
+    /** Android's question whether to uninstall the first sk_notes app (never this one: another id, see build.sh). */
+    boolean removeOldApp() {
+        try {
+            startActivity(new Intent(Intent.ACTION_DELETE, Uri.parse("package:org.skorpion.sknotes")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return true;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
     boolean hasApp(JSONArray packages) {
         for (int k = 0; packages != null && k < packages.length(); k++) {
             try {
