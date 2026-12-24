@@ -37,7 +37,7 @@
  "mobile.tb.heading": "Заголовок",
  "mobile.tb.bold": "Полужирный",
  "mobile.tb.italic": "Курсив",
- "mobile.tb.task": "Задача",
+ "mobile.tb.task": "Список с флажками",
  "mobile.tb.bullets": "Маркированный список",
  "mobile.tb.numbers": "Нумерованный список",
  "mobile.tb.indent": "Увеличить отступ",

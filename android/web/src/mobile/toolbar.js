@@ -56,7 +56,10 @@ export function installToolbar(app) {
   const buttons = [
     ['undo', 'mobile.tb.undo', () => editor()?.undo()],
     ['redo', 'mobile.tb.redo', () => editor()?.redo()],
-    // in sight without scrolling the bar: a reminder on the line, a colour for the chosen words
+    // in sight without scrolling the bar: a checklist ("- [ ] …"), find and replace, a reminder
+    // on the line, a colour for the chosen words
+    ['list-checks', 'mobile.tb.task', run('editor:toggle-checklist-status')],
+    ['search', 'cmd.replace', run('editor:open-search-replace')],
     ['alarm-clock', 'mobile.tb.reminder', run('editor:add-reminder')],
     ['text-color', 'mobile.tb.text-color', run('editor:text-color')],
     ['brackets', 'mobile.tb.wikilink', run('editor:insert-wikilink')],
@@ -64,7 +67,6 @@ export function installToolbar(app) {
     ['heading', 'mobile.tb.heading', cycleHeading],
     ['bold', 'mobile.tb.bold', run('editor:toggle-bold')],
     ['italic', 'mobile.tb.italic', run('editor:toggle-italics')],
-    ['check-square', 'mobile.tb.task', run('editor:toggle-checklist-status')],
     ['list', 'mobile.tb.bullets', run('editor:toggle-bullet-list')],
     ['list-ordered', 'mobile.tb.numbers', run('editor:toggle-numbered-list')],
     ['arrow-right', 'mobile.tb.indent', run('editor:indent-list')],

@@ -18,7 +18,7 @@ sk_notes is not affiliated with Obsidian or Dynalist Inc. License: see [below](#
 | Area | What you get |
 |---|---|
 | Vault | open/create/switch vaults, file explorer with sorting, drag & drop, several files at once (Ctrl/Shift+click: rename one after the other, move, delete), rename (links are updated automatically), system trash or `.trash`, a trash of the vault (menu of the settings wheel: what was deleted in the last three months, put back or deleted for good; older files go by themselves), file recovery and version history |
-| Editor | Live Preview and Source mode, Reading view, syntax highlighting, tasks, tables, code blocks, math (KaTeX), callouts, footnotes, highlights, comments, multiple cursors, folding, find & replace in the note (count of matches, flags *Whole word* and *Match case*), slash commands, text colour (kept as `<span style="color:…">` in the Markdown, read by any app) |
+| Editor | Live Preview and Source mode, Reading view, syntax highlighting, tasks, tables, code blocks, math (KaTeX), callouts, footnotes, highlights, comments, multiple cursors, folding, find & replace in the note (magnifier at the top of the note, Ctrl+F / Ctrl+H; count of matches, flags *Whole word* and *Match case*), slash commands, text colour (kept as `<span style="color:…">` in the Markdown, read by any app) |
 | Links | `[[wikilinks]]` with autocomplete, aliases, heading and block links, embeds of notes, sections, images, audio, video and PDF, backlinks and unlinked mentions, outgoing links, page preview |
 | Reminders | a line flagged with a date and a time (`- [ ] study chapter 3 (@2026-11-28 15:00)`, the Obsidian *Reminder* form) calls you at that time (a desktop notification while sk_notes is open; on Android a phone notification also with the app closed); the clock button sets one, *To do* on Home (with the views) lists them all (late, today, later), ticking the task ends it |
 | Search | full-text index with `file:`, `path:`, `tag:`, `line:()`, `section:()`, `task-todo:`, `[property:value]`, `OR`, `-`, regex…; the Search tab (magnifier) has the flag *Whole word*; the file list in the main area (Android's list view) searches the file names |
@@ -52,7 +52,7 @@ when chosen, and a notice when a newer release is on GitHub. Phones and tablets 
 does its own way: [android/README.md](android/README.md).
 
 ```sh
-npm ci && sh android/build.sh   # → android/dist/sk_notes-1.5.2.apk
+npm ci && sh android/build.sh   # → android/dist/sk_notes-1.6.0.apk
 ```
 
 ## Install
@@ -60,7 +60,7 @@ npm ci && sh android/build.sh   # → android/dist/sk_notes-1.5.2.apk
 ### Skorpion OS / Debian
 
 ```sh
-sudo apt install ./sk-notes_1.5.2_all.deb      # package built by tools/build_deb.sh
+sudo apt install ./sk-notes_1.6.0_all.deb      # package built by tools/build_deb.sh
 sk-notes
 ```
 
@@ -75,7 +75,7 @@ python3 main.py                 # or: python3 main.py --vault ~/Notes
 ### Arch / Skorpion OS Mantis
 
 ```sh
-sh tools/build_tarball.sh       # dist/sk_notes-1.5.2.tar.gz + dist/PKGBUILD (with checksum)
+sh tools/build_tarball.sh       # dist/sk_notes-1.6.0.tar.gz + dist/PKGBUILD (with checksum)
 cd dist && makepkg -si
 ```
 

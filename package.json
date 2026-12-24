@@ -1,12 +1,12 @@
 {
   "name": "sk_notes-web",
   "private": true,
-  "version": "1.5.2",
+  "version": "1.6.0",
   "description": "Web front-end of sk_notes (bundled into sk_notes/web/dist)",
   "license": "GPL-3.0-or-later",
   "scripts": {
     "build": "node tools/build_web.mjs",
-    "test": "node --test sk_notes/web/tests/"
+    "test": "node --test sk_notes/web/tests/*.test.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "6.18.6",

@@ -616,3 +616,7 @@ body.is-mobile .canvas-edge-hit { stroke-width: calc(34px / var(--canvas-zoom, 1
   background: var(--mobile-bar-background, var(--background-secondary)); color: var(--text-normal); border: 1px solid var(--sk-border);
   box-shadow: 0 2px 10px rgba(0, 0, 0, .35); opacity: 1; transition: opacity .3s ease; }
 .graph-view .skn-lasso-hint.is-leaving { opacity: 0; }
+
+/* find and replace in a note (editor/find-panel.js): the replacement has a row of its own */
+body.is-phone .sk-find-row.mod-replace { flex-wrap: wrap; justify-content: flex-end; }
+body.is-phone .sk-find-row.mod-replace .sk-find-input { flex: 1 1 100% !important; }

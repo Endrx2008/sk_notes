@@ -21,7 +21,7 @@ sk_notes non è affiliato con Obsidian o Dynalist Inc. Licenza: vedi [sotto](#li
 | Area | Cosa offre |
 |---|---|
 | Vault | apri/crea/cambia vault, esplora file con ordinamenti, trascinamento, più file insieme (Ctrl/Maiusc+clic: rinominali uno dopo l'altro, spostali, eliminali), rinomina (i link si aggiornano da soli), cestino di sistema o `.trash`, un cestino del vault (menu della rotella delle impostazioni: quello che è stato eliminato negli ultimi tre mesi, da ripristinare o eliminare per sempre; i file più vecchi se ne vanno da soli), recupero file e cronologia delle versioni |
-| Editor | Anteprima dal vivo e modalità sorgente, vista di lettura, evidenziazione della sintassi, attività, tabelle, blocchi di codice, formule (KaTeX), callout, note a piè di pagina, evidenziazioni, commenti, cursori multipli, piegatura, trova e sostituisci nella nota (numero di risultati, opzioni *Parola intera* e *Maiuscole/minuscole*), comandi slash, colore del testo (salvato come `<span style="color:…">` nel Markdown, letto da ogni app) |
+| Editor | Anteprima dal vivo e modalità sorgente, vista di lettura, evidenziazione della sintassi, attività, tabelle, blocchi di codice, formule (KaTeX), callout, note a piè di pagina, evidenziazioni, commenti, cursori multipli, piegatura, trova e sostituisci nella nota (lente in alto nella nota, Ctrl+F / Ctrl+H; numero di risultati, opzioni *Parola intera* e *Maiuscole/minuscole*), comandi slash, colore del testo (salvato come `<span style="color:…">` nel Markdown, letto da ogni app) |
 | Link | `[[wikilink]]` con autocompletamento, alias, link a titoli e blocchi, incorporamento di note, sezioni, immagini, audio, video e PDF, backlink e menzioni non collegate, link in uscita, anteprima al passaggio |
 | Promemoria | una riga con data e ora (`- [ ] studiare capitolo 3 (@2026-11-28 15:00)`, la forma del plugin *Reminder* di Obsidian) ti chiama a quell'ora (una notifica del desktop finché sk_notes è aperto; su Android una notifica del telefono anche ad app chiusa); il pulsante dell'orologio ne mette uno, *Da fare* nella Home (tra le viste) li elenca tutti (in ritardo, oggi, più avanti), spuntare l'attività lo chiude |
 | Ricerca | indice a testo completo con `file:`, `path:`, `tag:`, `line:()`, `section:()`, `task-todo:`, `[proprietà:valore]`, `OR`, `-`, regex…; la scheda Cerca (la lente) ha l'opzione *Parola intera*; l'elenco dei file nell'area principale (la vista elenco di Android) cerca nei nomi dei file |
@@ -56,7 +56,7 @@ spesa…), il grafo. Compilazione, firma,
 test e differenze del telefono: [android/README.it.md](android/README.it.md).
 
 ```sh
-npm ci && sh android/build.sh   # → android/dist/sk_notes-1.5.2.apk
+npm ci && sh android/build.sh   # → android/dist/sk_notes-1.6.0.apk
 ```
 
 ## Installazione
@@ -64,7 +64,7 @@ npm ci && sh android/build.sh   # → android/dist/sk_notes-1.5.2.apk
 ### Skorpion OS / Debian
 
 ```sh
-sudo apt install ./sk-notes_1.5.2_all.deb      # pacchetto creato da tools/build_deb.sh
+sudo apt install ./sk-notes_1.6.0_all.deb      # pacchetto creato da tools/build_deb.sh
 sk-notes
 ```
 
@@ -79,7 +79,7 @@ python3 main.py                 # oppure: python3 main.py --vault ~/Note
 ### Arch / Skorpion OS Mantis
 
 ```sh
-sh tools/build_tarball.sh       # dist/sk_notes-1.5.2.tar.gz + dist/PKGBUILD (con checksum)
+sh tools/build_tarball.sh       # dist/sk_notes-1.6.0.tar.gz + dist/PKGBUILD (con checksum)
 cd dist && makepkg -si
 ```
 

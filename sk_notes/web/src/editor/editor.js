@@ -86,6 +86,18 @@ function toggleWrap(view, mark) {
   return true;
 }
 
+/** The smallest change that turns a line into `out`: the caret then keeps its place in the text. */
+function lineChange(line, out) {
+  const a = line.text;
+  const max = Math.min(a.length, out.length);
+  let head = 0;
+  while (head < max && a[head] === out[head]) head += 1;
+  let tail = 0;
+  while (tail < max - head && a[a.length - 1 - tail] === out[out.length - 1 - tail]) tail += 1;
+  return { from: line.from + head, to: line.to - tail, insert: out.slice(head, out.length - tail) };
+}
+
+/** Rewrites every line of the selection; `fn` gets the text of the line and those of all of them. */
 function eachLine(view, fn) {
   const { state } = view;
   const lines = new Set();
@@ -93,14 +105,23 @@ function eachLine(view, fn) {
     for (let n = state.doc.lineAt(r.from).number; n <= state.doc.lineAt(r.to).number; n++) lines.add(n);
   }
   const changes = [];
-  for (const n of [...lines].sort((a, b) => a - b)) {
-    const line = state.doc.line(n);
-    const out = fn(line.text);
-    if (out !== null && out !== line.text) changes.push({ from: line.from, to: line.to, insert: out });
+  const chosen = [...lines].sort((a, b) => a - b).map((n) => state.doc.line(n));
+  const texts = chosen.map((l) => l.text);
+  for (const line of chosen) {
+    const out = fn(line.text, texts);
+    if (out !== null && out !== line.text) changes.push(lineChange(line, out));
   }
-  if (changes.length) view.dispatch({ changes, userEvent: 'input' });
+  if (changes.length) {
+    const set = state.changes(changes);
+    // a caret where the marker goes in ends up after it, ready to type
+    const ranges = state.selection.ranges.map((r) => (r.empty ? EditorSelection.cursor(set.mapPos(r.head, 1))
+      : EditorSelection.range(set.mapPos(r.anchor, r.anchor < r.head ? -1 : 1), set.mapPos(r.head, r.anchor < r.head ? 1 : -1))));
+    view.dispatch({ changes: set, selection: EditorSelection.create(ranges, state.selection.mainIndex), userEvent: 'input', scrollIntoView: true });
+  }
   return true;
 }
+
+const TASK_RE = /^(\s*)([-*+]|\d+[.)])\s+\[(.)\]\s?(.*)$/;
 
 export const commands = {
   bold: (v) => toggleWrap(v, '**'),
@@ -127,12 +148,16 @@ export const commands = {
     if (!text) startCompletion(v);
     return true;
   },
-  toggleChecklist: (v) => eachLine(v, (l) => {
-    const m = /^(\s*)([-*+]|\d+[.)])\s+\[(.)\]\s?(.*)$/.exec(l);
+  // lines that are not a checklist yet become one; when all of them are, the boxes are ticked or cleared
+  toggleChecklist: (v) => eachLine(v, (l, all) => {
+    if (all.length > 1 && !l.trim()) return null; // no box on the blank lines between chosen ones
+    const m = TASK_RE.exec(l);
+    if (m && !all.every((x) => !x.trim() || TASK_RE.test(x))) return null;
     if (m) return `${m[1]}${m[2]} [${m[3] === ' ' ? 'x' : ' '}] ${m[4]}`;
     const b = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/.exec(l);
     if (b) return `${b[1]}${b[2]} [ ] ${b[3]}`;
-    return `- [ ] ${l}`;
+    const [, indent, text] = /^(\s*)(.*)$/.exec(l);
+    return `${indent}- [ ] ${text}`;
   }),
   toggleBullet: (v) => eachLine(v, (l) => {
     const m = /^(\s*)[-*+]\s+(?:\[.\]\s+)?(.*)$/.exec(l);

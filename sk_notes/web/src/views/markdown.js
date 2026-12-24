@@ -12,6 +12,7 @@ import { postProcess, renderSections } from '../render/markdown.js';
 import { Menu, setTooltip } from '../ui/kit.js';
 import { TextFileView } from './base.js';
 import { createEditor, Editor } from '../editor/editor.js';
+import { closeSearchPanel, searchPanelOpen } from '@codemirror/search';
 import { showReplaceRow } from '../editor/find-panel.js';
 
 class MarkdownPreviewView extends Component {
@@ -91,6 +92,7 @@ export class MarkdownView extends TextFileView {
       if (Keymap.isModEvent(e)) this.app.workspace.duplicateLeaf(this.leaf, 'vertical').then((l) => l.view.setMode?.(this.mode === 'source' ? 'preview' : 'source'));
       else this.toggleMode();
     });
+    this.addAction('search', t('cmd.replace'), () => this.toggleSearch());
     this._applyMode();
     this._onTitleKey = (e) => {
       if (e.key === 'Enter') { e.preventDefault(); this.editor.focus(); }
@@ -319,6 +321,12 @@ export class MarkdownView extends TextFileView {
     if (this.mode === 'preview') this.setMode('source');
     this.editor.openSearch();
     showReplaceRow(this.cm, !!replace);
+  }
+
+  /** The magnifier of the header: opens find and replace, a second press closes it. */
+  toggleSearch() {
+    if (this.mode === 'source' && searchPanelOpen(this.cm.state)) { closeSearchPanel(this.cm); return; }
+    this.showSearch(true);
   }
 
   // ---------------------------------------------------------------- interaction

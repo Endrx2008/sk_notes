@@ -6,6 +6,7 @@
 // matches there are, and has the flag "Whole word": "art" then finds "art" but not "party".
 
 import { SearchQuery, closeSearchPanel, findNext, findPrevious, getSearchQuery, replaceAll, replaceNext, setSearchQuery } from '@codemirror/search';
+import { EditorView } from '@codemirror/view';
 import { setIcon } from '../core/icons.js';
 import { t } from '../core/i18n.js';
 
@@ -24,6 +25,16 @@ function countMatches(state, query) {
     if (total >= MAX_COUNT) break;
   }
   return { total, current };
+}
+
+/** The first match at or after `from`, else the first of the note. */
+export function matchFrom(state, query, from) {
+  if (!query.valid || !query.search) return null;
+  for (const start of from > 0 ? [from, 0] : [0]) {
+    const r = query.getCursor(state, start).next();
+    if (!r.done) return r.value;
+  }
+  return null;
 }
 
 export function createFindPanel(view) {
@@ -113,10 +124,14 @@ export function createFindPanel(view) {
   function commit() {
     const q = query();
     if (!shown || !q.eq(shown)) {
+      // Typing on in the search field keeps the match it is on while that still fits; typing the
+      // replacement moves nothing, or "Replace" would skip matches.
+      const before = shown || getSearchQuery(view.state);
+      const moved = q.search !== before.search || q.caseSensitive !== before.caseSensitive || q.wholeWord !== before.wholeWord;
       shown = q;
       view.dispatch({ effects: setSearchQuery.of(q) });
-      // jump to the first match from where the caret is, as typing goes on
-      if (q.search) findNext(view);
+      const m = moved ? matchFrom(view.state, q, view.state.selection.main.from) : null;
+      if (m) view.dispatch({ selection: { anchor: m.from, head: m.to }, effects: EditorView.scrollIntoView(m.from, { y: 'center' }), userEvent: 'select.search' });
     }
     update();
   }
@@ -156,5 +171,7 @@ export function showReplaceRow(view, on) {
   b.setAttribute('aria-pressed', String(!!on));
   const row = view.dom.querySelector('.sk-find .mod-replace');
   if (row) row.style.display = on ? '' : 'none';
-  if (on) setTimeout(() => view.dom.querySelector('.sk-find input[name=replace]')?.focus(), 0);
+  // what to look for comes first; with that already there (chosen words), the replacement
+  const missing = !view.dom.querySelector('.sk-find input[name=search]')?.value;
+  if (on) setTimeout(() => view.dom.querySelector(`.sk-find input[name=${missing ? 'search' : 'replace'}]`)?.focus(), 0);
 }
