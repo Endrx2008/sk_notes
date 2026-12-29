@@ -44,6 +44,14 @@ On the PC, sk_notes opens SKAI_ Memory as a window on the memory, not as a noteb
 
 ## Android
 
+<p align="center">
+  <img src="docs/screenshots/en/1_home.png" width="19%" alt="Home">
+  <img src="docs/screenshots/en/2_note.png" width="19%" alt="A note with things to do, a table and links">
+  <img src="docs/screenshots/en/3_graph.png" width="19%" alt="The graph, coloured by folder">
+  <img src="docs/screenshots/en/4_canvas.png" width="19%" alt="A canvas">
+  <img src="docs/screenshots/en/5_reminders.png" width="19%" alt="Things to do, with reminders">
+</p>
+
 `android/` holds sk_notes for Android 8.0 or newer: the same workspace as on the PC in an APK, with
 Git sync and encrypted vaults that open on both, a spell checker whose languages are downloaded only
 when chosen, and a notice when a newer release is on GitHub. Phones and tablets have the same layout

@@ -47,6 +47,14 @@ Sul PC sk_notes apre SKAI_ Memory come una finestra sulla memoria, non come un q
 
 ## Android
 
+<p align="center">
+  <img src="docs/screenshots/it/1_home.png" width="19%" alt="Home">
+  <img src="docs/screenshots/it/2_note.png" width="19%" alt="Una nota con cose da fare, tabella e link">
+  <img src="docs/screenshots/it/3_graph.png" width="19%" alt="Il grafo, colorato per cartella">
+  <img src="docs/screenshots/it/4_canvas.png" width="19%" alt="Un canvas">
+  <img src="docs/screenshots/it/5_reminders.png" width="19%" alt="Le cose da fare, con i promemoria">
+</p>
+
 `android/` contiene sk_notes per Android 8.0 o successivi: lo stesso spazio di lavoro del PC in un APK,
 con la sincronizzazione Git e i vault cifrati compatibili con quelli del desktop, un correttore
 ortografico con le lingue scaricate solo quando le scegli e un avviso quando su GitHub c'è una release
