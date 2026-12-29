@@ -64,6 +64,18 @@ sudo apt install ./sk-notes_1.6.0_all.deb      # package built by tools/build_de
 sk-notes
 ```
 
+### Android
+
+From the [F-Droid repository of Skorpion OS](https://endrx2008.github.io/skorpion_os-repo/) (the page has the QR code): in F-Droid,
+Settings → Repositories → **+**, add this address, then look for `sk_notes`:
+
+```
+https://endrx2008.github.io/skorpion_os-repo/repo?fingerprint=5B6D946D0ED29DE698F3C7FE6555FDE3E43C8963C0BC2592013255E9284DE410
+```
+
+Or download the APK from the [latest release](https://github.com/Endrx2008/sk_notes/releases/latest).
+It is the same file, so either way the next updates install over it.
+
 ### From source
 
 ```sh
