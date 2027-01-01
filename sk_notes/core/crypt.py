@@ -1,6 +1,6 @@
 """Encrypted vaults: a whole vault kept as one encrypted file ``<Name>.skvault``.
 
-Same file format as sk_notes for Android (android/web/src/backend/vault-crypt.js): a
+Same file format as sk_notes for Android (web/src/backend/vault-crypt.js of sk_notes-android): a
 vault encrypted on the phone opens here and the other way round.
 
     "SKNVAULT1\\n"  u32 length  header (JSON)

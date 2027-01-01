@@ -15,8 +15,10 @@ from sk_notes.core import crypt
 
 ROOT = Path(__file__).resolve().parent.parent
 HELPER = ROOT / "tests" / "helpers" / "js_crypt.mjs"
-V1 = ROOT / "android" / "web" / "tests" / "fixtures" / "v1.skvault"
-HAS_NODE = shutil.which("node") is not None and HELPER.exists() and (ROOT / "android").is_dir()
+# sk_notes-android beside this folder, or where SK_NOTES_ANDROID says: without it these tests are skipped
+ANDROID = Path(os.environ.get("SK_NOTES_ANDROID") or ROOT.parent / "sk_notes-android")
+V1 = ANDROID / "web" / "tests" / "fixtures" / "v1.skvault"
+HAS_NODE = shutil.which("node") is not None and HELPER.exists() and (ANDROID / "web").is_dir()
 
 
 def tree(d: Path) -> dict:

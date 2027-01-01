@@ -52,23 +52,15 @@ On the PC, sk_notes opens SKAI_ Memory as a window on the memory, not as a noteb
   <img src="docs/screenshots/en/5_reminders.png" width="19%" alt="Things to do, with reminders">
 </p>
 
-`android/` holds sk_notes for Android 8.0 or newer: the same workspace as on the PC in an APK, with
-Git sync and encrypted vaults that open on both, a spell checker whose languages are downloaded only
-when chosen, and a notice when a newer release is on GitHub. Phones and tablets have the same layout
-(the phone's). Reminders ring as phone notifications; home-screen widgets: things to do, one note
-(a shopping list…), the graph. Build, signing, tests and what a phone
-does its own way: [android/README.md](android/README.md).
-
-```sh
-npm ci && sh android/build.sh   # → android/dist/sk_notes-1.6.0.apk
-```
+sk_notes for Android 8.0 or newer has its own repository: **[sk_notes-android](https://github.com/Endrx2008/sk_notes-android)**.
+It is the same workspace as on the PC in an APK, with Git sync and encrypted vaults that open on both.
 
 ## Install
 
 ### Skorpion OS / Debian
 
 ```sh
-sudo apt install ./sk-notes_1.6.0_all.deb      # package built by tools/build_deb.sh
+sudo apt install ./sk-notes_1.6.1_all.deb      # package built by tools/build_deb.sh
 sk-notes
 ```
 
@@ -95,7 +87,7 @@ python3 main.py                 # or: python3 main.py --vault ~/Notes
 ### Arch / Skorpion OS Mantis
 
 ```sh
-sh tools/build_tarball.sh       # dist/sk_notes-1.6.0.tar.gz + dist/PKGBUILD (with checksum)
+sh tools/build_tarball.sh       # dist/sk_notes-1.6.1.tar.gz + dist/PKGBUILD (with checksum)
 cd dist && makepkg -si
 ```
 
@@ -161,7 +153,7 @@ uses the Super key or Alt+F1/Alt+F9, so they never clash with i3 or Hyprland on 
 
 - `python3 -m unittest discover tests`: core tests (parser, index, search, rename, history, importers, i18n, permissions)
 - `npm test`: JavaScript unit tests (Node.js shims for plugins, metadata cache, Bases labels)
-- `cd android && npm test`: Android backend against the Python one, encrypted vaults, Git sync against a real Git server
+- With [sk_notes-android](https://github.com/Endrx2008/sk_notes-android) beside this folder the core tests also check that the phone and the PC read each other's encrypted vaults
 - `python3 qa/smoke.py`: UI smoke test under Xvfb (keyboard-driven, Chrome DevTools Protocol)
 - `python3 qa/plugin_compat.py <dir> [ids]`: community plugin compatibility ([results](docs/compatibility.md))
 - `python3 qa/plugin_flows.py`: main flows of Templater, Calendar, Tasks and Dataview

@@ -1,4 +1,4 @@
-// What only the desktop page has (the Android app has a page of its own, android/web/src/mobile):
+// What only the desktop page has (the Android app has a page of its own, web/src/mobile of sk_notes-android):
 // Git sync with GitHub/GitLab, encrypted vaults in the settings, several files chosen in the
 // file list, community themes/plugins/templates, themes applied (built-in Anna.g_3 included),
 // pictures saved with "Save as", the graph settings closing on a click outside them, Home and

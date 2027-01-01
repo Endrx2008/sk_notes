@@ -8,6 +8,3 @@ __pycache__/
 /qa/tmp/
 sk_notes/web/dist/
 
-# Android build output
-android/build/
-android/dist/

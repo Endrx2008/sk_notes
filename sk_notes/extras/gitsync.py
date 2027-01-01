@@ -1,6 +1,6 @@
 """Keeping a vault in step with a Git repository (GitHub, GitLab, any Git server).
 
-Same behaviour as sk_notes for Android (android/web/src/backend/git-sync.js), with the
+Same behaviour as sk_notes for Android (web/src/backend/git-sync.js of sk_notes-android), with the
 `git` program of the computer and the vault's own ``.git`` folder: the vault stays a
 normal repository that Git, the Git plugin of Obsidian, Foam or Tolaria work with.
 

@@ -2,7 +2,7 @@
 //
 // Opened from the wheel menu (its first, red entry). Each deleted file or folder can be put
 // back where it was, or removed for good; older than three months, the backend has already
-// removed it (core/trash.py on the desktop, android/web/src/backend/trash.js on Android).
+// removed it (core/trash.py on the desktop, web/src/backend/trash.js of sk_notes-android).
 // On the desktop the list also holds what this vault sent to the system trash.
 
 import { call } from '../core/api.js';

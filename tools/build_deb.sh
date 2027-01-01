@@ -3,6 +3,7 @@
 #   tools/build_deb.sh            build the web front-end, then the package
 #   tools/build_deb.sh --no-web   reuse sk_notes/web/dist as it is
 set -eu
+umask 022
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 VERSION=$(sed -n 's/^VERSION = "\(.*\)"/\1/p' sk_notes/app/config.py)

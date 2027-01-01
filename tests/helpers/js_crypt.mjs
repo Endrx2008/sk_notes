@@ -8,7 +8,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const web = join(here, '..', '..', 'android', 'web');
+// sk_notes-android beside this folder, or where SK_NOTES_ANDROID says
+const web = join(process.env.SK_NOTES_ANDROID || join(here, '..', '..', '..', 'sk_notes-android'), 'web');
 const { setNative } = await import(join(web, 'src/backend/native.js'));
 const { createNative } = await import(join(web, 'tests/mock-native.mjs'));
 const crypt = await import(join(web, 'src/backend/vault-crypt.js'));

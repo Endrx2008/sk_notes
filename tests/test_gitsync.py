@@ -14,7 +14,9 @@ from pathlib import Path
 from sk_notes.extras.gitsync import GitSync, SyncError
 
 ROOT = Path(__file__).resolve().parent.parent
-SERVER = ROOT / "android" / "web" / "tests" / "git-server.mjs"
+# sk_notes-android beside this folder, or where SK_NOTES_ANDROID says: without it these tests are skipped
+ANDROID = Path(os.environ.get("SK_NOTES_ANDROID") or ROOT.parent / "sk_notes-android")
+SERVER = ANDROID / "web" / "tests" / "git-server.mjs"
 ENV = dict(os.environ, GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_SYSTEM="/dev/null", GIT_TERMINAL_PROMPT="0",
            GIT_AUTHOR_NAME="PC2", GIT_AUTHOR_EMAIL="pc2@example.org", GIT_COMMITTER_NAME="PC2", GIT_COMMITTER_EMAIL="pc2@example.org")
 

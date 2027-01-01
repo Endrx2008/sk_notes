@@ -55,24 +55,15 @@ Sul PC sk_notes apre SKAI_ Memory come una finestra sulla memoria, non come un q
   <img src="docs/screenshots/it/5_reminders.png" width="19%" alt="Le cose da fare, con i promemoria">
 </p>
 
-`android/` contiene sk_notes per Android 8.0 o successivi: lo stesso spazio di lavoro del PC in un APK,
-con la sincronizzazione Git e i vault cifrati compatibili con quelli del desktop, un correttore
-ortografico con le lingue scaricate solo quando le scegli e un avviso quando su GitHub c'è una release
-più recente. Telefoni e tablet hanno la stessa disposizione (quella del telefono). I promemoria suonano
-come notifiche del telefono; widget per la schermata Home: cose da fare, una nota (la lista della
-spesa…), il grafo. Compilazione, firma,
-test e differenze del telefono: [android/README.it.md](android/README.it.md).
-
-```sh
-npm ci && sh android/build.sh   # → android/dist/sk_notes-1.6.0.apk
-```
+sk_notes per Android 8.0 o successivo ha un repository suo: **[sk_notes-android](https://github.com/Endrx2008/sk_notes-android)**.
+È lo stesso spazio di lavoro del PC in un APK, con la sincronizzazione Git e i vault cifrati che si aprono su entrambi.
 
 ## Installazione
 
 ### Skorpion OS / Debian
 
 ```sh
-sudo apt install ./sk-notes_1.6.0_all.deb      # pacchetto creato da tools/build_deb.sh
+sudo apt install ./sk-notes_1.6.1_all.deb      # pacchetto creato da tools/build_deb.sh
 sk-notes
 ```
 
@@ -99,7 +90,7 @@ python3 main.py                 # oppure: python3 main.py --vault ~/Note
 ### Arch / Skorpion OS Mantis
 
 ```sh
-sh tools/build_tarball.sh       # dist/sk_notes-1.6.0.tar.gz + dist/PKGBUILD (con checksum)
+sh tools/build_tarball.sh       # dist/sk_notes-1.6.1.tar.gz + dist/PKGBUILD (con checksum)
 cd dist && makepkg -si
 ```
 
@@ -168,7 +159,7 @@ entrano mai in conflitto con i3 o Hyprland su Skorpion OS.
 
 - `python3 -m unittest discover tests`: test del nucleo (parser, indice, ricerca, rinomina, cronologia, importatori, traduzioni, permessi)
 - `npm test`: test JavaScript (shim Node.js per i plugin)
-- `cd android && npm test`: backend Android confrontato con quello Python, vault cifrati, sincronizzazione Git con un vero server Git
+- Con [sk_notes-android](https://github.com/Endrx2008/sk_notes-android) accanto a questa cartella i test di base controllano anche che telefono e PC leggano i vault cifrati l'uno dell'altro
 - `python3 qa/smoke.py`: smoke test dell'interfaccia sotto Xvfb (da tastiera, Chrome DevTools Protocol)
 - `python3 qa/plugin_compat.py <cartella> [id]`: compatibilità con i plugin della community ([risultati](docs/compatibility.md))
 - `python3 qa/plugin_flows.py`: i flussi principali di Templater, Calendar, Tasks e Dataview
