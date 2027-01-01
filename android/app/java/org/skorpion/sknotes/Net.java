@@ -237,7 +237,7 @@ final class Net {
         return new ArrayList<>(out);
     }
 
-    /** {port, path, timeout (ms)} → [{host, name, version}] of the PCs answering as Ollama. */
+    /** {port, path, timeout (ms)} → [{host, name, version}] of the PCs whose AI engine answers. */
     JSONArray scan(JSONObject p) throws NativeError {
         final int port = p.optInt("port", 11434);
         final String path = p.optString("path", "/api/version");
@@ -269,7 +269,7 @@ final class Net {
                         if (!reply.has("version")) return;
                         found.add(new JSONObject().put("host", host).put("name", "").put("version", reply.optString("version")));
                     } catch (IOException | JSONException | RuntimeException e) {
-                        // not Ollama
+                        // not an AI engine
                     } finally {
                         if (c != null) c.disconnect();
                     }

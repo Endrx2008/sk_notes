@@ -1,4 +1,4 @@
-"""Which Ollama models sk_notes uses: the choice made in SKAI Manager (skai_apps.sk_notes)."""
+"""Which models sk_notes uses: the choice made in SKAI Manager (skai_apps.sk_notes)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from sk_notes.ai import ollama as ol
+from sk_notes.ai import engine as en
 from sk_notes.ai import skai_settings
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,11 +29,11 @@ class SkaiModelTests(unittest.TestCase):
         shutil.rmtree(self.dir, ignore_errors=True)
         self.dir.mkdir(parents=True)
         self.settings = self.dir / "settings.json"
-        self.client = ol.Ollama()
+        self.client = en.Engine()
         stack = [
             mock.patch.object(skai_settings, "SETTINGS_FILE", self.settings),
             mock.patch.object(skai_settings, "USER_APPS_DIR", self.dir / "apps.d"),
-            mock.patch("sk_notes.ai.ollama.read_suite_ollama", lambda: ("http://localhost:1", "ignored-global-model")),
+            mock.patch("sk_notes.ai.engine.read_engine_host", lambda: "http://localhost:1"),
             mock.patch.object(self.client, "models", lambda refresh=False: MODELS),
         ]
         for m in stack:
@@ -41,7 +41,7 @@ class SkaiModelTests(unittest.TestCase):
             self.addCleanup(m.stop)
 
     def write(self, **app):
-        data = {"ollama_host": "http://localhost:1", "ollama_model": "small", "skai_apps": {"sk_notes": app}}
+        data = {"host": "http://localhost:1", "model": "small", "skai_apps": {"sk_notes": app}}
         self.settings.write_text(json.dumps(data), encoding="utf-8")
 
     def test_automatic_chat_pick_is_the_biggest_chat_model(self):
@@ -52,8 +52,8 @@ class SkaiModelTests(unittest.TestCase):
         self.assertEqual(self.client.chat_model(), "big:latest")
         self.assertEqual(self.client.embed_model(), "nomic-embed-text:latest")
 
-    def test_global_ollama_model_is_not_used(self):
-        self.write(chat_model="")  # the file also says ollama_model "small"
+    def test_global_model_is_not_used(self):
+        self.write(chat_model="")  # the file also says model "small"
         self.assertEqual(self.client.chat_model(), "big:latest")
 
     def test_chosen_chat_model(self):
@@ -75,7 +75,7 @@ class SkaiModelTests(unittest.TestCase):
     def test_embedding_models_are_never_chat_models(self):
         self.write(chat_model="")
         with mock.patch.object(self.client, "models", lambda refresh=False: [MODELS[2], MODELS[3]]):
-            with self.assertRaises(ol.OllamaError) as cm:
+            with self.assertRaises(en.EngineError) as cm:
                 self.client.chat_model()
         self.assertEqual(cm.exception.kind, "no_model")
 
@@ -90,7 +90,7 @@ class SkaiModelTests(unittest.TestCase):
     def test_embed_off(self):
         self.write(embed_model="off")
         self.assertIsNone(self.client.embed_model())
-        with self.assertRaises(ol.OllamaError) as cm:
+        with self.assertRaises(en.EngineError) as cm:
             self.client.embed(["x"])
         self.assertEqual(cm.exception.kind, "no_model")
 
@@ -111,7 +111,7 @@ class SkaiModelTests(unittest.TestCase):
     def _assert_disabled(self):
         for call in (self.client.chat_model, lambda: list(self.client.chat_stream([{"role": "user", "content": "hi"}])),
                      lambda: self.client.embed(["x"], model="all-minilm")):
-            with self.assertRaises(ol.OllamaError) as cm:
+            with self.assertRaises(en.EngineError) as cm:
                 call()
             self.assertEqual(cm.exception.kind, "no_model")  # the shared "AI unavailable" message
         self.assertIsNone(self.client.embed_model())  # keyword search keeps working

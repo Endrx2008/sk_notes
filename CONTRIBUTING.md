@@ -21,7 +21,7 @@ work is released under the same license.
 main.py                 entry point
 sk_notes/app/           Qt shell: window, skn:// scheme bridge, API routes, watcher
 sk_notes/core/          vault, parser, index (SQLite/FTS5), search, links, history, trash, i18n
-sk_notes/ai/            SKAI: Ollama client, embeddings, shared-memory interface
+sk_notes/ai/            SKAI: client of the AI engine, embeddings, shared-memory interface
 sk_notes/plugins/       plugin install/enable, permissions, Node shims (Python side)
 sk_notes/extras/        importers, migration, sync, publish, PDF
 sk_notes/locales/       translation files

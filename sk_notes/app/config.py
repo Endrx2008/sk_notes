@@ -1,5 +1,5 @@
 """Global (not per-vault) paths and settings, plus the shared Skorpion files sk_notes
-reads: the SKAI theme switch and the suite's Ollama settings."""
+reads: the SKAI theme switch and the suite's AI engine settings."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ VERSION = "1.6.0"
 _XDG_CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
 SKAI_THEME_FILE = _XDG_CONFIG / "pylauncher_settings" / "theme_config.json"
 SUITE_SETTINGS_FILE = _XDG_CONFIG / "skorpion-suite" / "settings.json"
-DEFAULT_OLLAMA_HOST = "http://localhost:11434"
+DEFAULT_ENGINE_HOST = "http://localhost:11434"
 
 
 def _xdg(env: str, fallback: str) -> Path:
@@ -80,33 +80,31 @@ def read_skai_theme() -> str:
 
 
 _LOCAL = {"localhost", "127.0.0.1", "::1", "[::1]"}
-_OLLAMA_PATHS = {"", "/api/version", "/api/tags", "/api/ps", "/api/show", "/api/chat", "/api/generate", "/api/embed",
+_ENGINE_PATHS = {"", "/api/version", "/api/tags", "/api/ps", "/api/show", "/api/chat", "/api/generate", "/api/embed",
                  "/api/embeddings", "/v1/models", "/v1/chat/completions", "/v1/completions", "/v1/embeddings"}
 
 
-def is_ollama_url(url: str) -> bool:
-    """True if `url` points at the configured Ollama server: the one local service the
+def is_engine_url(url: str) -> bool:
+    """True if `url` points at the configured AI engine server: the one local service the
     page and plugins may reach without the network permission."""
     from urllib.parse import urlsplit
     try:
-        u, o = urlsplit(url), urlsplit(read_suite_ollama()[0])
+        u, o = urlsplit(url), urlsplit(read_engine_host())
         same_host = u.hostname == o.hostname or {u.hostname, o.hostname} <= _LOCAL
         # only asking the models: /api/pull, /api/push, /api/create… would let page code make
-        # Ollama contact any registry (B2-9)
+        # the AI engine contact any registry (B2-9)
         return (u.scheme in ("http", "https") and same_host and (u.port or 80) == (o.port or 80)
-                and (u.path or "/").rstrip("/") in _OLLAMA_PATHS)
+                and (u.path or "/").rstrip("/") in _ENGINE_PATHS)
     except ValueError:
         return False
 
 
-def read_suite_ollama() -> tuple[str, str]:
-    """(host, model) from the Skorpion suite settings; model "" = automatic."""
+def read_engine_host() -> str:
+    """Where the AI engine answers, from the Skorpion suite settings."""
     try:
         data = json.loads(SUITE_SETTINGS_FILE.read_text(encoding="utf-8"))
         if not isinstance(data, dict):
             raise ValueError
     except (OSError, ValueError):
         data = {}
-    host = data.get("ollama_host") or DEFAULT_OLLAMA_HOST
-    model = data.get("ollama_model") or ""
-    return str(host), str(model)
+    return str(data.get("host") or DEFAULT_ENGINE_HOST)

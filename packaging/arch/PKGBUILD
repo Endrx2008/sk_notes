@@ -12,8 +12,7 @@ license=('GPL-3.0-or-later')
 depends=('python' 'python-pyqt6' 'python-pyqt6-webengine' 'python-yaml' 'python-numpy' 'python-cryptography' 'python-keyring' 'git' 'sudo' 'shadow')
 optdepends=('libnotify: reminders of notes as desktop notifications'
             'syncthing: Syncthing status in the sync panel'
-            'pandoc: needed by some community plugins'
-            'ollama: SKAI, the local AI')
+            'pandoc: needed by some community plugins')
 install=sk-notes.install
 source=("sk_notes-$pkgver.tar.gz")
 sha256sums=('SKIP')  # tools/build_tarball.sh writes the real checksum into dist/PKGBUILD

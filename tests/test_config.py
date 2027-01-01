@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 class SuiteConfigTests(unittest.TestCase):
     def test_suite_files_follow_xdg_config_home(self):
-        # B-24: the Ollama settings were read from $HOME/.config whatever XDG_CONFIG_HOME said
+        # B-24: the AI engine settings were read from $HOME/.config whatever XDG_CONFIG_HOME said
         with tempfile.TemporaryDirectory() as d:
             env = dict(os.environ, XDG_CONFIG_HOME=d)
             out = subprocess.run([sys.executable, "-c", "from sk_notes.app import config; print(config.SUITE_SETTINGS_FILE);"

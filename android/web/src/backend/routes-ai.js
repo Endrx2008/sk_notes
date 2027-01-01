@@ -5,14 +5,14 @@
 
 import { EmbeddingIndex, keywordRetrieve } from './embeddings.js';
 import { native } from './native.js';
-import { DEFAULT_PORT, Ollama, OllamaError, config, normalizeHost } from './ollama.js';
+import { DEFAULT_PORT, Engine, EngineError, config, normalizeHost } from './engine.js';
 import { route } from './router.js';
 import { emit, saveSettings, state, svc, vaultDataDir } from './state.js';
 import { ApiError } from './util.js';
 
 export function registerAi() {
   const r = route;
-  const ollama = new Ollama();
+  const engine = new Engine();
   const jobs = new Map(); // chat id → {id, cancelled}
   let index = null;
 
@@ -26,7 +26,7 @@ export function registerAi() {
   // ------------------------------------------------------------- connection settings
   r('ai.config', (p, ctx) => {
     appOnly(ctx);
-    return { host: state.settings.ollamaHost, model: state.settings.ollamaModel, url: config().host, defaultPort: DEFAULT_PORT };
+    return { host: state.settings.skaiHost, model: state.settings.skaiModel, url: config().host, defaultPort: DEFAULT_PORT };
   });
 
   r('ai.setConfig', (p, ctx) => {
@@ -34,14 +34,14 @@ export function registerAi() {
     if (p.host !== undefined) {
       const raw = String(p.host || '').trim();
       if (raw && !normalizeHost(raw)) throw new ApiError('bad-host', raw);
-      state.settings.ollamaHost = raw;
+      state.settings.skaiHost = raw;
     }
-    if (p.model !== undefined) state.settings.ollamaModel = String(p.model || '').trim();
+    if (p.model !== undefined) state.settings.skaiModel = String(p.model || '').trim();
     saveSettings();
-    return { host: state.settings.ollamaHost, model: state.settings.ollamaModel, url: config().host };
+    return { host: state.settings.skaiHost, model: state.settings.skaiModel, url: config().host };
   });
 
-  /** Look for PCs answering as Ollama on the networks this phone is connected to. */
+  /** Look for PCs whose AI engine answers on the networks this phone is connected to. */
   r('ai.discover', async (p, ctx) => {
     appOnly(ctx);
     let found;
@@ -51,7 +51,7 @@ export function registerAi() {
 
   // ------------------------------------------------------------- status & chat
   r('ai.status', async () => {
-    const st = await ollama.status();
+    const st = await engine.status();
     st.memory = false; // SKAI_ Memory lives on Skorpion OS
     if (state.service) {
       try { st.index = embeddings().status(st.embedModel); } catch { st.index = null; }
@@ -68,11 +68,11 @@ export function registerAi() {
     const options = p.temperature !== null && p.temperature !== undefined ? { temperature: Number(p.temperature) } : null;
     (async () => {
       try {
-        await ollama.chatStream(messages, { job, json: !!p.json, options, onPiece: (text) => { if (!job.cancelled) emit('ai-chunk', { id, text }); } });
+        await engine.chatStream(messages, { job, json: !!p.json, options, onPiece: (text) => { if (!job.cancelled) emit('ai-chunk', { id, text }); } });
         if (!job.cancelled) emit('ai-done', { id });
       } catch (e) {
         if (job.cancelled) return; // already reported by ai.cancel
-        if (e instanceof OllamaError) emit('ai-error', { id, kind: e.kind === 'not_configured' ? 'unreachable' : e.kind, detail: e.detail.slice(0, 500) });
+        if (e instanceof EngineError) emit('ai-error', { id, kind: e.kind === 'not_configured' ? 'unreachable' : e.kind, detail: e.detail.slice(0, 500) });
         else { console.error('chat failed', e); emit('ai-error', { id, kind: 'bug', detail: String(e?.message || e).slice(0, 500) }); }
       } finally {
         jobs.delete(id);
@@ -95,15 +95,15 @@ export function registerAi() {
   // ------------------------------------------------------------- embedding index
   r('ai.index.build', async () => {
     let model;
-    try { model = await ollama.embedModel(); } catch { model = null; }
+    try { model = await engine.embedModel(); } catch { model = null; }
     if (!model) return { model: null };
     const s = svc();
     (async () => {
       try {
-        const res = await embeddings().build(s, ollama, model, (done, total) => emit('ai-index', { done, total }));
+        const res = await embeddings().build(s, engine, model, (done, total) => emit('ai-index', { done, total }));
         emit('ai-index', { finished: true, ...res });
       } catch (e) {
-        if (e instanceof OllamaError) emit('ai-index', { error: e.kind, detail: e.detail.slice(0, 300) });
+        if (e instanceof EngineError) emit('ai-index', { error: e.kind, detail: e.detail.slice(0, 300) });
         else { console.error('embedding index failed', e); emit('ai-index', { error: 'bug', detail: String(e?.message || e).slice(0, 300) }); }
       }
     })();
@@ -120,15 +120,15 @@ export function registerAi() {
     const k = Number(p.k) || 6;
     const s = svc();
     let model = null;
-    try { model = await ollama.embedModel(); } catch { model = null; }
+    try { model = await engine.embedModel(); } catch { model = null; }
     // why keywords are used, so the UI says the right thing
     const reason = !model ? 'no-model' : (!embeddings().status(model).chunks ? 'no-index' : 'no-match');
     if (model && reason !== 'no-index') {
       try {
-        const vec = (await ollama.embed([query], model))[0];
+        const vec = (await engine.embed([query], model))[0];
         const hits = await embeddings().search(vec, model, k);
         if (hits.length) return { method: 'embeddings', hits, memory: [] };
-      } catch (e) { if (!(e instanceof OllamaError)) throw e; }
+      } catch (e) { if (!(e instanceof EngineError)) throw e; }
     }
     return { method: 'keywords', reason, hits: await keywordRetrieve(s, query, k), memory: [] };
   });

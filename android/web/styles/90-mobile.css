@@ -322,7 +322,6 @@ body.is-mobile .vault-manager-page { align-items: stretch; justify-content: stre
 .import-result { white-space: pre-wrap; }
 
 /* ---------------------------------------------------------------- SKAI settings */
-.skai-help-code { font-family: var(--font-monospace); font-size: 12px; background: var(--sk-bg3); border: 1px solid var(--sk-border); border-radius: var(--radius-m); padding: 10px 12px; overflow-x: auto; user-select: text; white-space: pre; }
 .skai-discover:empty { display: none; }
 .skai-discover { border: 1px solid var(--sk-border); border-radius: var(--radius-l); padding: 0 12px; margin: 4px 0; }
 

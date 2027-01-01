@@ -43,7 +43,7 @@ the first time it is needed: *Allow once*, *Always allow*, *Deny*. Answers are s
 `.sk_notes/permissions.json` and can be changed in Settings → Community plugins → 🛡.
 Plugins can never write into `.sk_notes` outside their own folder.
 
-Local services count as network: only the configured Ollama server is reachable without
+Local services count as network: only the configured AI engine is reachable without
 the `network` permission.
 
 ### How permissions are enforced
@@ -68,7 +68,7 @@ anything. Instead (see `sk_notes/app/callers.py`):
   deleted, renamed or copied;
 - files outside the vault (imports, static site output) are only those you picked in a
   native file dialog; symlinks are judged by their real target for Node `fs`;
-- only the configured Ollama server, and only for asking models, is reachable without the
+- only the configured AI engine, and only for asking models, is reachable without the
   `network` permission; scripted link clicks do not open the browser.
 
 Known limits (accepted, logged): a plugin can still use sk_notes' own JavaScript objects

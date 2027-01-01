@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Notes are split into chunks (by heading/paragraph, about 800 characters), embedded by
-// the Ollama embedding model of the PC set up for SKAI and kept in the app's private
+// embedding model of the PC set up for SKAI and kept in the app's private
 // storage (one small file per note, so nothing extra is synced with the vault). Only
 // changed notes are embedded again. Retrieval = cosine similarity. Without an embedding
 // model, retrieval falls back to the full-text index.
@@ -84,7 +84,7 @@ export class EmbeddingIndex {
   }
 
   /** Embed new and changed notes. Safe to call repeatedly. */
-  async build(service, ollama, model, progress) {
+  async build(service, engine, model, progress) {
     if (this.running) return { busy: true };
     this.running = true;
     this.cancelled = false;
@@ -103,7 +103,7 @@ export class EmbeddingIndex {
         const vecs = [];
         for (let i = 0; i < chunks.length; i += BATCH) {
           if (this.cancelled) break;
-          vecs.push(...await ollama.embed(chunks.slice(i, i + BATCH).map((c) => `${path}\n${c}`), model));
+          vecs.push(...await engine.embed(chunks.slice(i, i + BATCH).map((c) => `${path}\n${c}`), model));
         }
         if (this.cancelled) break;
         const entry = files.get(path);

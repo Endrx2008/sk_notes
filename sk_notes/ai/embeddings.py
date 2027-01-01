@@ -1,7 +1,7 @@
 """Local embedding index for questions about the whole vault.
 
 Notes are split into chunks (by heading/paragraph, ~800 characters), embedded with the
-installed Ollama embedding model and stored in .sk_notes/embeddings.db. Only changed
+installed embedding model and stored in .sk_notes/embeddings.db. Only changed
 notes are re-embedded. Retrieval = cosine similarity (numpy). When no embedding model
 is installed, retrieval falls back to the full-text index (keyword search)."""
 
@@ -71,7 +71,7 @@ class EmbeddingIndex:
         row = self.db.execute("SELECT COUNT(DISTINCT path), COUNT(*) FROM chunks WHERE model=?", (model or "",)).fetchone()
         return {"notes": row[0], "chunks": row[1], "model": model or "", "running": self.running}
 
-    def build(self, service, ollama, model: str, progress=None) -> dict:
+    def build(self, service, engine, model: str, progress=None) -> dict:
         """Embed new/changed notes. Returns counts. Safe to call repeatedly."""
         if self.running:
             return {"busy": True}
@@ -92,7 +92,7 @@ class EmbeddingIndex:
                 chunks = split_chunks(text)[:200]
                 vecs: list = []
                 for i in range(0, len(chunks), BATCH):
-                    vecs += ollama.embed([f"{path}\n{c}" for c in chunks[i:i + BATCH]], model=model)
+                    vecs += engine.embed([f"{path}\n{c}" for c in chunks[i:i + BATCH]], model=model)
                 with self.lock:
                     self.db.execute("BEGIN")
                     self.db.execute("DELETE FROM chunks WHERE path=?", (path,))

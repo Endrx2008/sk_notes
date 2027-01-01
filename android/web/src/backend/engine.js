@@ -1,9 +1,9 @@
-// sk_notes for Android – Ollama client for SKAI over the local network.
+// sk_notes for Android – AI engine client for SKAI over the local network.
 // Copyright (C) 2026 Enrico Miot
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// A phone does not run Ollama. SKAI works when the settings name a PC on the same network
-// that runs Skorpion OS (or any Ollama with an open endpoint); without one SKAI is simply
+// A phone does not run the AI engine. SKAI works when the settings name a PC on the same network
+// that runs Skorpion OS and shares its AI engine; without one SKAI is simply
 // off. Requests are made by the native side (plain HTTP on the LAN, no browser CORS), and
 // the model is chosen like in every Skorpion app: the configured one, else the installed
 // chat model with the most parameters.
@@ -17,7 +17,7 @@ const MAX_LINE = 4 * 1024 * 1024; // one streamed JSON line
 const INACTIVITY_TIMEOUT = 600;
 export const DEFAULT_PORT = 11434;
 
-export class OllamaError extends Error {
+export class EngineError extends Error {
   /** kind: not_configured | unreachable | no_model | model_missing | timeout | interrupted | server | invalid | empty | cancelled */
   constructor(kind, detail = '') {
     super(detail ? `${kind}: ${detail}` : kind);
@@ -39,22 +39,22 @@ export function normalizeHost(raw) {
 }
 
 export function config() {
-  return { host: normalizeHost(state.settings.ollamaHost), model: String(state.settings.ollamaModel || '') };
+  return { host: normalizeHost(state.settings.skaiHost), model: String(state.settings.skaiModel || '') };
 }
 
-const OLLAMA_PATHS = new Set(['', '/api/version', '/api/tags', '/api/ps', '/api/show', '/api/chat', '/api/generate', '/api/embed',
+const ENGINE_PATHS = new Set(['', '/api/version', '/api/tags', '/api/ps', '/api/show', '/api/chat', '/api/generate', '/api/embed',
   '/api/embeddings', '/v1/models', '/v1/chat/completions', '/v1/completions', '/v1/embeddings']);
 
-/** True if `url` asks the configured Ollama server for an answer: the one service plugins
+/** True if `url` asks the configured AI engine for an answer: the one service plugins
  * may reach without the network permission. Pulling or creating models is not included. */
-export function isOllamaUrl(url) {
+export function isEngineUrl(url) {
   const host = config().host;
   if (!host) return false;
   try {
     const u = new URL(url);
     const o = new URL(host);
     const port = (x) => x.port || (x.protocol === 'https:' ? '443' : '80');
-    return /^https?:$/.test(u.protocol) && u.hostname === o.hostname && port(u) === port(o) && OLLAMA_PATHS.has(u.pathname.replace(/\/+$/, ''));
+    return /^https?:$/.test(u.protocol) && u.hostname === o.hostname && port(u) === port(o) && ENGINE_PATHS.has(u.pathname.replace(/\/+$/, ''));
   } catch { return false; }
 }
 
@@ -66,19 +66,19 @@ export function parameterCount(size) {
 }
 
 function networkError(e) {
-  if (e instanceof OllamaError) return e;
+  if (e instanceof EngineError) return e;
   const detail = String(e?.detail || e?.message || e);
-  if (e?.code === 'cancelled') return new OllamaError('cancelled');
-  return new OllamaError(/timed? ?out/i.test(detail) ? 'timeout' : 'unreachable', detail);
+  if (e?.code === 'cancelled') return new EngineError('cancelled');
+  return new EngineError(/timed? ?out/i.test(detail) ? 'timeout' : 'unreachable', detail);
 }
 
 function httpError(status, body) {
   let msg = body;
   try { msg = JSON.parse(body).error || body; } catch { /* plain text */ }
-  return new OllamaError(status === 404 ? 'model_missing' : 'server', String(msg).slice(0, 500));
+  return new EngineError(status === 404 ? 'model_missing' : 'server', String(msg).slice(0, 500));
 }
 
-export class Ollama {
+export class Engine {
   constructor() {
     this._caps = new Map();
     this._models = null;
@@ -88,7 +88,7 @@ export class Ollama {
 
   _base() {
     const { host } = config();
-    if (!host) throw new OllamaError('not_configured');
+    if (!host) throw new EngineError('not_configured');
     if (host !== this._host) { // another PC: nothing known about it
       this._host = host;
       this._caps.clear();
@@ -109,7 +109,7 @@ export class Ollama {
     } catch (e) { throw networkError(e); }
     const text = b64ToText(r.b64 || '');
     if (r.status >= 400) throw httpError(r.status, text);
-    try { return JSON.parse(text); } catch { throw new OllamaError('invalid', path); }
+    try { return JSON.parse(text); } catch { throw new EngineError('invalid', path); }
   }
 
   async models(refresh = false) {
@@ -130,7 +130,7 @@ export class Ollama {
     if (this._caps.has(name)) return this._caps.get(name);
     let caps = [];
     try { caps = (await this._request('/api/show', { model: name })).capabilities || []; } catch { caps = []; }
-    if (!Array.isArray(caps) || !caps.length) caps = /bert|embed|minilm|nomic/i.test(name) ? ['embedding'] : ['completion']; // older Ollama: guess from the name
+    if (!Array.isArray(caps) || !caps.length) caps = /bert|embed|minilm|nomic/i.test(name) ? ['embedding'] : ['completion']; // not said by the engine: guess from the name
     this._caps.set(name, caps);
     return caps;
   }
@@ -140,7 +140,7 @@ export class Ollama {
     const configured = config().model;
     if (configured) return configured;
     const chat = (await this.models()).filter((m) => m.capabilities.includes('completion') || !m.capabilities.includes('embedding'));
-    if (!chat.length) throw new OllamaError('no_model');
+    if (!chat.length) throw new EngineError('no_model');
     return chat.reduce((a, b) => (parameterCount(b.parameter_size) > parameterCount(a.parameter_size) ? b : a)).name;
   }
 
@@ -167,7 +167,7 @@ export class Ollama {
     const payload = { model: model || await this.chatModel(), messages, stream: true };
     if (json) payload.format = 'json';
     if (options) payload.options = options;
-    if (job.cancelled) throw new OllamaError('cancelled');
+    if (job.cancelled) throw new EngineError('cancelled');
     let gotAny = false;
     let done = false;
     let failure = null;
@@ -175,10 +175,10 @@ export class Ollama {
       if (!d || d.id !== job.id || failure || done || job.cancelled) return;
       const line = String(d.line || '').trim();
       if (!line) return;
-      if (line.length > MAX_LINE) { failure = new OllamaError('invalid', 'reply line too long'); return; }
+      if (line.length > MAX_LINE) { failure = new EngineError('invalid', 'reply line too long'); return; }
       let obj;
-      try { obj = JSON.parse(line); } catch { failure = new OllamaError('invalid', line.slice(0, 200)); return; }
-      if (obj.error) { failure = new OllamaError('server', String(obj.error)); return; }
+      try { obj = JSON.parse(line); } catch { failure = new EngineError('invalid', line.slice(0, 200)); return; }
+      if (obj.error) { failure = new EngineError('server', String(obj.error)); return; }
       const piece = obj.message?.content || '';
       if (piece) { gotAny = true; try { onPiece(piece); } catch (e) { console.error(e); } }
       if (obj.done) done = true;
@@ -188,26 +188,26 @@ export class Ollama {
       res = await native.async('net.stream', { id: job.id, url, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: textToB64(JSON.stringify(payload)), timeout: INACTIVITY_TIMEOUT, maxLine: MAX_LINE, local: true });
     } catch (e) {
       off();
-      if (job.cancelled) throw new OllamaError('cancelled');
+      if (job.cancelled) throw new EngineError('cancelled');
       const err = networkError(e);
-      throw gotAny && err.kind === 'unreachable' ? new OllamaError('interrupted', err.detail) : err;
+      throw gotAny && err.kind === 'unreachable' ? new EngineError('interrupted', err.detail) : err;
     }
     // lines are delivered as events before the call returns, in order
     await new Promise((resolve) => setTimeout(resolve, 0));
     off();
-    if (job.cancelled) throw new OllamaError('cancelled');
+    if (job.cancelled) throw new EngineError('cancelled');
     if (res.status >= 400) throw httpError(res.status, res.body || '');
     if (failure) throw failure;
-    if (!done && !gotAny) throw new OllamaError('interrupted');
-    if (!gotAny) throw new OllamaError('empty');
+    if (!done && !gotAny) throw new EngineError('interrupted');
+    if (!gotAny) throw new EngineError('empty');
   }
 
   async embed(texts, model = null) {
     const m = model || await this.embedModel();
-    if (!m) throw new OllamaError('no_model', 'embedding');
+    if (!m) throw new EngineError('no_model', 'embedding');
     const data = await this._request('/api/embed', { model: m, input: texts }, 120);
     const vecs = data?.embeddings;
-    if (!Array.isArray(vecs) || vecs.length !== texts.length) throw new OllamaError('invalid', 'embed size');
+    if (!Array.isArray(vecs) || vecs.length !== texts.length) throw new EngineError('invalid', 'embed size');
     return vecs;
   }
 }

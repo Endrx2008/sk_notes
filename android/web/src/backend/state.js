@@ -16,9 +16,9 @@ const DEFAULTS = {
   vaults: {}, // path → {ts: last open (ms)}
   lastVault: '',
   zoom: 1.0,
-  // SKAI: a PC on the same network running Skorpion OS (or Ollama with an open endpoint)
-  ollamaHost: '', // '' = SKAI not set up
-  ollamaModel: '', // '' = automatic: the biggest installed chat model
+  // SKAI: a PC on the same network that shares its AI engine (SKAI Manager → REMOTE PC)
+  skaiHost: '', // '' = SKAI not set up
+  skaiModel: '', // '' = automatic: the biggest installed chat model
   pendingUri: '', // a link to show after switching to the vault it names
   cryptLockAfter: 5, // minutes away from the app before an encrypted vault locks itself (0 = at once, -1 = never)
   oldApp: {}, // the move from the first app (routes-old-app.js): {connected, copied: {source: copy}}
@@ -77,6 +77,11 @@ export function loadSettings() {
   if (!data || typeof data !== 'object' || Array.isArray(data)) data = {};
   const s = { ...DEFAULTS };
   for (const k of Object.keys(DEFAULTS)) if (data[k] !== undefined && typeof data[k] === typeof DEFAULTS[k]) s[k] = data[k];
+  // the address and the model saved by an older version, whose keys had other names
+  for (const end of ['Host', 'Model']) {
+    const older = Object.keys(data).find((k) => k.endsWith(end) && !(k in DEFAULTS));
+    if (older && data['skai' + end] === undefined && typeof data[older] === 'string') s['skai' + end] = data[older];
+  }
   if (!s.vaults || typeof s.vaults !== 'object' || Array.isArray(s.vaults)) s.vaults = {};
   state.settings = s;
   return s;

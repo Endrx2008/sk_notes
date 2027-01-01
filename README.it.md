@@ -5,7 +5,7 @@ computer, note collegate, grafo, canvas, viste a database, plugin della communit
 l'IA locale di Skorpion OS, tutto offline. *English: [README.md](README.md).*
 
 - **I tuoi file, sul tuo computer.** Un vault è una normale cartella di file `.md`. Niente
-  account, niente telemetria. La rete serve solo per il servizio locale SKAI (Ollama) e per ciò che
+  account, niente telemetria. La rete serve solo per il servizio locale SKAI e per ciò che
   chiedi tu: la sincronizzazione Git e gli elenchi della community di plugin, temi e template.
   sk_notes per Android chiede inoltre a GitHub, all'avvio, se esiste una release più recente (una
   richiesta anonima all'API pubblica), e scarica i dizionari del correttore solo per le lingue che scegli.
@@ -134,8 +134,8 @@ passate ai plugin della community che le gestiscono.
 
 ## SKAI (IA locale)
 
-sk_notes si collega a Ollama esattamente come le altre app SK: l'host viene da
-`~/.config/skorpion-suite/settings.json` (`ollama_host`). I modelli si scelgono solo in SKAI
+sk_notes si collega al motore di SKAI (Colibrì) esattamente come le altre app SK: l'host viene da
+`~/.config/skorpion-suite/settings.json` (`host`; se manca, `http://localhost:11434`). I modelli si scelgono solo in SKAI
 Manager (voce `skai_apps.sk_notes`: acceso/spento, modello di chat, modello di embedding;
 automatico significa *il modello installato con più parametri*, e il modello di embedding si
 può disattivare). In sk_notes non c'è un'impostazione del modello, solo un interruttore
@@ -144,7 +144,7 @@ vale senza riavviare. Se SKAI è spento lì, le funzioni SKAI non partono e sk_n
 messaggio "IA non disponibile". Le domande su tutto il vault usano il modello di embedding, se
 c'è (per esempio `all-minilm`, `nomic-embed-text`), altrimenti la ricerca per parole chiave.
 All'avvio sk_notes si registra in SKAI Manager (i pacchetti installano anche
-`/usr/share/skorpion-suite/apps.d/sk_notes.json`). Senza Ollama, o senza un modello, sk_notes funziona
+`/usr/share/skorpion-suite/apps.d/sk_notes.json`). Senza il motore, o senza un modello, sk_notes funziona
 normalmente: la barra di stato dice "IA non disponibile" e il pannello SKAI mostra lo stesso messaggio
 di tutti gli strumenti SKAI ("Le funzioni IA sono disattivate…").
 

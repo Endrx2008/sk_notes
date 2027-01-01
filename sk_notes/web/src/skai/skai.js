@@ -24,7 +24,7 @@ export class SkaiClient {
   async refreshStatus() {
     if (!this.enabled) { this.app.statusBar?.setSkai('disabled'); return this.status; }
     try { this.status = await call('ai.status'); } catch { this.status = { online: false }; }
-    // Ollama answering without a chat model is "AI unavailable" too, like in every SKAI tool.
+    // The AI engine answering without a chat model is "AI unavailable" too, like in every SKAI tool.
     this.status.available = Boolean(this.status.online && this.status.chatModel);
     const detail = this.status.available ? `${this.status.chatModel} · ${this.status.host}` : t('skai.offline-panel');
     this.app.statusBar?.setSkai(this.status.available ? 'online' : 'offline', detail);
@@ -151,7 +151,7 @@ async function renderSkaiSettings(app, el) {
   new Setting(el).setName(t('skai.enable')).setDesc(t('skai.enable-desc')).addToggle((tg) => tg.setValue(s.get('skaiEnabled') !== false).onChange((v) => s.set('skaiEnabled', v)));
   const st = await app.skai.refreshStatus();
   const info = new Setting(el).setName(t('skai.connection'));
-  // 'Connected' only once a chat model is really found (Ollama may answer with no model, or SKAI may be off)
+  // 'Connected' only once a chat model is really found (the AI engine may answer with no model, or SKAI may be off)
   info.setDesc(st.online && st.chatModel ? t('skai.connected', { host: st.host, model: st.chatModel, embed: st.embedModel || t('skai.none') }) : t('skai.model-not-found'));
   info.addButton((b) => b.setButtonText(t('skai.check')).onClick(() => { el.empty(); renderSkaiSettings(app, el); }));
   const idx = st.index;

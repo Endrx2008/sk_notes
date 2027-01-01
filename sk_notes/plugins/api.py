@@ -14,7 +14,7 @@ import subprocess
 from pathlib import Path
 
 from ..app.bridge import ApiError, Ctx
-from ..app.config import is_ollama_url
+from ..app.config import is_engine_url
 from ..core import i18n
 from . import permissions
 
@@ -349,7 +349,7 @@ def register(app) -> None:
         m = re.match(r"^(https?)://([^/:]+|\[[^\]]+\])", url)
         if not m:
             raise ApiError("bad-url", url)
-        if not is_ollama_url(url):
+        if not is_engine_url(url):
             permissions.require(app, ctx, "network", url)
         body = base64.b64decode(p["body"]) if p.get("body") else None
         headers = {k: v for k, v in (p.get("headers") or {}).items() if k.lower() not in ("host", "content-length")}

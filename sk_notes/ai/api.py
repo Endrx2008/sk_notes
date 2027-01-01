@@ -8,14 +8,14 @@ import threading
 from ..app.bridge import ApiError
 from .embeddings import EmbeddingIndex, keyword_retrieve
 from .memory import get_memory
-from .ollama import Ollama, OllamaError, abort
+from .engine import Engine, EngineError, abort
 
 log = logging.getLogger(__name__)
 
 
 def register(app) -> None:
     r = app.api.route
-    ollama = Ollama()
+    engine = Engine()
     jobs: dict[str, threading.Event] = {}
     state: dict = {"index": None}
     memory = get_memory()
@@ -32,7 +32,7 @@ def register(app) -> None:
 
     @r("ai.status", slow=True)
     def ai_status(p, ctx):
-        st = ollama.status()
+        st = engine.status()
         st["memory"] = memory.available()
         if app.service is not None:
             try:
@@ -53,13 +53,13 @@ def register(app) -> None:
 
         def run():
             try:
-                for piece in ollama.chat_stream(messages, cancel=cancel, json_mode=bool(p.get("json")), options=options):
+                for piece in engine.chat_stream(messages, cancel=cancel, json_mode=bool(p.get("json")), options=options):
                     if cancel.is_set():
                         return
                     app.emit("ai-chunk", {"id": job, "text": piece})
                 if not cancel.is_set():
                     app.emit("ai-done", {"id": job})
-            except OllamaError as exc:
+            except EngineError as exc:
                 if not cancel.is_set():  # a cancel was already reported by ai.cancel
                     app.emit("ai-error", {"id": job, "kind": exc.kind, "detail": exc.detail[:500]})
             except Exception as exc:  # noqa: BLE001
@@ -82,16 +82,16 @@ def register(app) -> None:
 
     @r("ai.index.build")
     def ai_index_build(p, ctx):
-        model = ollama.embed_model()
+        model = engine.embed_model()
         if not model:
             return {"model": None}
         s = svc()
 
         def run():
             try:
-                res = index().build(s, ollama, model, progress=lambda d, t: app.emit("ai-index", {"done": d, "total": t}))
+                res = index().build(s, engine, model, progress=lambda d, t: app.emit("ai-index", {"done": d, "total": t}))
                 app.emit("ai-index", {"finished": True, **res})
-            except OllamaError as exc:
+            except EngineError as exc:
                 app.emit("ai-index", {"error": exc.kind, "detail": exc.detail[:300]})
             except Exception as exc:  # noqa: BLE001
                 log.exception("embedding index failed")
@@ -113,18 +113,18 @@ def register(app) -> None:
         s = svc()
         model = None
         try:
-            model = ollama.embed_model()
-        except OllamaError:
+            model = engine.embed_model()
+        except EngineError:
             model = None
         # why keywords are used, so the UI says the right thing (A-18)
         reason = "no-model" if not model else ("no-index" if not index().status(model)["chunks"] else "no-match")
         if model and reason != "no-index":
             try:
-                vec = ollama.embed([query], model=model)[0]
+                vec = engine.embed([query], model=model)[0]
                 hits = index().search(vec, model, k)
                 if hits:
                     return {"method": "embeddings", "hits": hits, "memory": memory.recall(query, 3)}
-            except OllamaError as exc:
+            except EngineError as exc:
                 log.info("embedding search unavailable (%s); keyword fallback", exc.kind)
         return {"method": "keywords", "reason": reason, "hits": keyword_retrieve(s, query, k), "memory": memory.recall(query, 3)}
 

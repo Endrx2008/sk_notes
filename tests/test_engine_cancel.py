@@ -1,4 +1,4 @@
-"""SKAI requests can be cancelled while Ollama is stalled (B-15)."""
+"""SKAI requests can be cancelled while the AI engine is stalled (B-15)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import threading
 import time
 import unittest
 
-from sk_notes.ai import ollama as ol
+from sk_notes.ai import engine as en
 
 
 class Stall(http.server.BaseHTTPRequestHandler):
@@ -43,9 +43,9 @@ class CancelTests(unittest.TestCase):
         srv.daemon_threads = True
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         try:
-            client = ol.Ollama()
-            client.config = lambda: (f"http://127.0.0.1:{srv.server_port}", "m")
-            with self.assertRaises(ol.OllamaError) as cm:
+            client = en.Engine()
+            client.host = lambda: f"http://127.0.0.1:{srv.server_port}"
+            with self.assertRaises(en.EngineError) as cm:
                 list(client.chat_stream([{"role": "user", "content": "x"}], model="m"))
             self.assertEqual(cm.exception.kind, "invalid")
         finally:
@@ -56,8 +56,8 @@ class CancelTests(unittest.TestCase):
         srv.daemon_threads = True
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         try:
-            client = ol.Ollama()
-            client.config = lambda: (f"http://127.0.0.1:{srv.server_port}", "m")
+            client = en.Engine()
+            client.host = lambda: f"http://127.0.0.1:{srv.server_port}"
             cancel = threading.Event()
             got: list = []
 
@@ -65,14 +65,14 @@ class CancelTests(unittest.TestCase):
                 try:
                     for piece in client.chat_stream([{"role": "user", "content": "x"}], model="m", cancel=cancel):
                         got.append(piece)
-                except ol.OllamaError as exc:
+                except en.EngineError as exc:
                     got.append(exc.kind)
 
             t = threading.Thread(target=run)
             t.start()
             time.sleep(1)
             t0 = time.time()
-            ol.abort(cancel)
+            en.abort(cancel)
             t.join(5)
             self.assertFalse(t.is_alive(), "stream still waiting after abort")
             self.assertLess(time.time() - t0, 2)

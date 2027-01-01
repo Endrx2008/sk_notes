@@ -12,7 +12,7 @@ e tablet con Android 8.0 o successivo. *English: [README.md](README.md).*
   (file, rete, finestre di dialogo, altre app); `MainActivity` contiene la WebView e le fornisce i file
   dell'app e quelli del vault; `VaultProvider` passa singoli file ad altre app.
 
-SKAI gira su un PC della stessa rete (Skorpion OS, oppure Ollama in ascolto sulla rete): l'indirizzo si imposta
+SKAI gira su un PC della stessa rete con Skorpion OS, che la condivide (SKAI Manager → REMOTE PC): l'indirizzo si imposta
 in Impostazioni → SKAI. I vault sono normali cartelle, nella memoria dell'app o (con il permesso Android
 "accesso a tutti i file") in qualsiasi punto della memoria del dispositivo, dove le app di sincronizzazione
 possono raggiungerli.

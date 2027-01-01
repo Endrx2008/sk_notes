@@ -34,7 +34,7 @@ BIG_EVENT = 256 * 1024
 
 class NetworkGuard(QWebEngineUrlRequestInterceptor):
     """Offline by default: the page may only reach skn://, data:, blob: and the local
-    Ollama host. Remote hosts are allowed only after a plugin got the 'network'
+    AI engine host. Remote hosts are allowed only after a plugin got the 'network'
     permission (raw fetch() cannot be attributed to a plugin; see docs)."""
 
     def __init__(self, app: "SkNotesApp"):
@@ -47,7 +47,7 @@ class NetworkGuard(QWebEngineUrlRequestInterceptor):
         if scheme in ("skn", "data", "blob", "devtools", "chrome-devtools", "qrc", "about"):
             return
         if scheme in ("http", "https", "ws", "wss"):
-            if config.is_ollama_url(url.toString()):  # other local services need the permission too (B-21)
+            if config.is_engine_url(url.toString()):  # other local services need the permission too (B-21)
                 return
             if self.app.remote_network_allowed():
                 return

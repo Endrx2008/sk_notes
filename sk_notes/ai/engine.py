@@ -1,4 +1,4 @@
-"""Ollama REST client, connected exactly like the other SK apps: the host comes from
+"""AI engine REST client, connected exactly like the other SKAI apps: the host comes from
 ~/.config/skorpion-suite/settings.json and the models from what SKAI Manager chose for
 sk_notes (skai_settings.app_config). Automatic model = the installed model with the most
 parameters; the choice and the on/off switch are re-read on every call. Standard library only."""
@@ -13,7 +13,7 @@ import threading
 import time
 from typing import Iterator
 
-from ..app.config import read_suite_ollama
+from ..app.config import read_engine_host
 from . import skai_settings
 
 APP_ID = "sk_notes"  # the id in SKAI Manager (skai_apps.sk_notes)
@@ -26,7 +26,7 @@ log = logging.getLogger(__name__)
 
 def abort(cancel: threading.Event) -> None:
     """Cancel a streamed request now, even while it waits for the server: shutting the
-    socket down ends the blocked read, and Ollama stops generating when the client goes."""
+    socket down ends the blocked read, and the AI engine stops generating when the client goes."""
     cancel.set()
     resp = getattr(cancel, "response", None)
     try:
@@ -36,7 +36,7 @@ def abort(cancel: threading.Event) -> None:
         pass
 
 
-class OllamaError(Exception):
+class EngineError(Exception):
     """kind: unreachable | no_model | model_missing | timeout | interrupted | server | invalid | empty | cancelled"""
 
     def __init__(self, kind: str, detail: str = ""):
@@ -52,7 +52,7 @@ def parameter_count(size: str) -> float:
     return float(m.group(1)) * mult
 
 
-class Ollama:
+class Engine:
     def __init__(self):
         self._caps: dict[str, list] = {}
         self._missing_logged: str | None = None  # configured model reported missing (log it once)
@@ -62,8 +62,8 @@ class Ollama:
 
     # ----------------------------------------------------------- config
     @staticmethod
-    def config() -> tuple[str, str]:
-        return read_suite_ollama()
+    def host() -> str:
+        return read_engine_host()
 
     @staticmethod
     def skai() -> dict:
@@ -76,10 +76,10 @@ class Ollama:
     def _require_enabled(self) -> None:
         """SKAI turned off in SKAI Manager: same path as "no model" (the shared "AI unavailable" message)."""
         if not self.enabled():
-            raise OllamaError("no_model", "disabled")
+            raise EngineError("no_model", "disabled")
 
     def _url(self, path: str) -> str:
-        return self.config()[0].rstrip("/") + path
+        return self.host().rstrip("/") + path
 
     def _request(self, path: str, payload: dict | None = None, timeout: float = LIST_TIMEOUT):
         import urllib.error  # imported here: urllib.request costs ~0.3 s at start-up
@@ -88,7 +88,7 @@ class Ollama:
         req = urllib.request.Request(self._url(path), data=data,
                                      headers={"Content-Type": "application/json"} if data else {})
         try:
-            return urllib.request.urlopen(req, timeout=timeout)  # noqa: S310 - local Ollama URL from user config
+            return urllib.request.urlopen(req, timeout=timeout)  # noqa: S310 - local AI engine URL from user config
         except urllib.error.HTTPError as exc:
             body = exc.read().decode("utf-8", "replace")
             try:
@@ -96,12 +96,12 @@ class Ollama:
             except ValueError:
                 msg = body
             if exc.code == 404:
-                raise OllamaError("model_missing", msg) from exc
-            raise OllamaError("server", msg) from exc
+                raise EngineError("model_missing", msg) from exc
+            raise EngineError("server", msg) from exc
         except (urllib.error.URLError, OSError) as exc:
             if "timed out" in str(exc):
-                raise OllamaError("timeout", str(exc)) from exc
-            raise OllamaError("unreachable", str(exc)) from exc
+                raise EngineError("timeout", str(exc)) from exc
+            raise EngineError("unreachable", str(exc)) from exc
 
     # ----------------------------------------------------------- models
     def models(self, refresh: bool = False) -> list[dict]:
@@ -112,7 +112,7 @@ class Ollama:
             try:
                 data = json.load(r)
             except ValueError as exc:
-                raise OllamaError("invalid", "tags") from exc
+                raise EngineError("invalid", "tags") from exc
         out = []
         for m in data.get("models", []):
             name = m.get("name")
@@ -131,16 +131,16 @@ class Ollama:
         try:
             with self._request("/api/show", {"model": name}) as r:
                 caps = json.load(r).get("capabilities") or []
-        except (OllamaError, ValueError):
+        except (EngineError, ValueError):
             caps = []
-        if not caps:  # older Ollama: guess from the family
+        if not caps:  # not said by the engine: guess from the family
             caps = ["embedding"] if re.search(r"bert|embed|minilm|nomic", name, re.I) else ["completion"]
         self._caps[name] = caps
         return caps
 
     def chat_model(self) -> str:
         """Model chosen for sk_notes in SKAI Manager when it is installed, else the biggest installed chat model.
-        (A model removed later with 'ollama rm', or missing on a remote PC, must not leave SKAI asking for a
+        (A model removed later in SKAI Manager, or missing on a remote PC, must not leave SKAI asking for a
         model that is not there.) Raises no_model when SKAI is off or no chat model is installed."""
         self._require_enabled()
         configured = self.skai()["chat_model"]
@@ -155,7 +155,7 @@ class Ollama:
                 self._missing_logged = configured
                 log.warning("model %r chosen in SKAI Manager is not installed: using the biggest one", configured)
         if not chat:
-            raise OllamaError("no_model")
+            raise EngineError("no_model")
         return max(chat, key=lambda m: parameter_count(m["parameter_size"]))["name"]
 
     def embed_model(self) -> str | None:
@@ -177,24 +177,24 @@ class Ollama:
         return max(emb, key=lambda m: parameter_count(m["parameter_size"]))["name"]
 
     def status(self) -> dict:
-        if not self.enabled():  # off in SKAI Manager: nothing is asked of Ollama; no chat model = "AI unavailable"
-            return {"online": True, "disabled": True, "host": self.config()[0], "chatModel": "", "embedModel": "",
+        if not self.enabled():  # off in SKAI Manager: nothing is asked of the AI engine; no chat model = "AI unavailable"
+            return {"online": True, "disabled": True, "host": self.host(), "chatModel": "", "embedModel": "",
                     "models": []}
         try:
             models = self.models(refresh=True)
-        except OllamaError as exc:
-            return {"online": False, "error": exc.kind, "host": self.config()[0]}
+        except EngineError as exc:
+            return {"online": False, "error": exc.kind, "host": self.host()}
         try:
             chat = self.chat_model()
-        except OllamaError:
+        except EngineError:
             chat = ""
-        return {"online": True, "host": self.config()[0], "chatModel": chat, "embedModel": self.embed_model() or "",
+        return {"online": True, "host": self.host(), "chatModel": chat, "embedModel": self.embed_model() or "",
                 "models": [m["name"] for m in models]}
 
     # ----------------------------------------------------------- chat
     def chat_stream(self, messages: list[dict], *, model: str | None = None, cancel: threading.Event | None = None,
                     json_mode: bool = False, options: dict | None = None) -> Iterator[str]:
-        """Yield content pieces as they arrive. Raises OllamaError (kind) on failure."""
+        """Yield content pieces as they arrive. Raises EngineError (kind) on failure."""
         self._require_enabled()
         model = model or self.chat_model()
         payload: dict = {"model": model, "messages": messages, "stream": True}
@@ -207,7 +207,7 @@ class Ollama:
             cancel.response = resp  # lets abort() end a read that is waiting for the server
             if cancel.is_set():
                 resp.close()
-                raise OllamaError("cancelled")
+                raise EngineError("cancelled")
         got_any = False
         try:
             def lines():
@@ -216,21 +216,21 @@ class Ollama:
                     if not raw:
                         return
                     if len(raw) > MAX_LINE:
-                        raise OllamaError("invalid", "reply line too long")
+                        raise EngineError("invalid", "reply line too long")
                     yield raw
 
             for raw in lines():
                 if cancel is not None and cancel.is_set():
-                    raise OllamaError("cancelled")
+                    raise EngineError("cancelled")
                 line = raw.strip()
                 if not line:
                     continue
                 try:
                     obj = json.loads(line)
                 except ValueError as exc:
-                    raise OllamaError("invalid", line[:200].decode("utf-8", "replace")) from exc
+                    raise EngineError("invalid", line[:200].decode("utf-8", "replace")) from exc
                 if obj.get("error"):
-                    raise OllamaError("server", obj["error"])
+                    raise EngineError("server", obj["error"])
                 piece = (obj.get("message") or {}).get("content", "")
                 if piece:
                     got_any = True
@@ -239,17 +239,17 @@ class Ollama:
                     break
             else:
                 if cancel is not None and cancel.is_set():
-                    raise OllamaError("cancelled")  # abort() closed the stream
+                    raise EngineError("cancelled")  # abort() closed the stream
                 if not got_any:
-                    raise OllamaError("interrupted")
+                    raise EngineError("interrupted")
         except (OSError, TimeoutError, ValueError) as exc:
             if cancel is not None and cancel.is_set():
-                raise OllamaError("cancelled") from exc
-            raise OllamaError("timeout" if "timed out" in str(exc) else "interrupted", str(exc)) from exc
+                raise EngineError("cancelled") from exc
+            raise EngineError("timeout" if "timed out" in str(exc) else "interrupted", str(exc)) from exc
         finally:
             resp.close()
         if not got_any:
-            raise OllamaError("empty")
+            raise EngineError("empty")
 
     def chat(self, messages: list[dict], **kw) -> str:
         return "".join(self.chat_stream(messages, **kw)).strip()
@@ -258,13 +258,13 @@ class Ollama:
         self._require_enabled()
         model = model or self.embed_model()
         if not model:
-            raise OllamaError("no_model", "embedding")
+            raise EngineError("no_model", "embedding")
         with self._request("/api/embed", {"model": model, "input": texts}, timeout=120) as r:
             try:
                 data = json.load(r)
             except ValueError as exc:
-                raise OllamaError("invalid", "embed") from exc
+                raise EngineError("invalid", "embed") from exc
         vecs = data.get("embeddings")
         if not isinstance(vecs, list) or len(vecs) != len(texts):
-            raise OllamaError("invalid", "embed size")
+            raise EngineError("invalid", "embed size")
         return vecs

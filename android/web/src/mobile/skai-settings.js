@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // A phone does not run the AI model. SKAI works when the phone is on the same network as
-// a PC running Skorpion OS (or any Ollama with an open endpoint): its address is set
+// a PC that shares its AI engine (SKAI Manager → REMOTE PC): its address is set
 // here, and away from that network SKAI is simply offline while everything else works.
 
 import { call } from './api.js';
@@ -44,7 +44,7 @@ async function render(app, el) {
     found.empty();
     if (!list.length) found.createDiv({ cls: 'setting-item-description', text: t('mobile.skai.none-found') });
     for (const pc of list) {
-      new Setting(found).setName(pc.name ? `${pc.name} (${pc.host})` : pc.host).setDesc(pc.version ? `Ollama ${pc.version}` : 'Ollama')
+      new Setting(found).setName(pc.name ? `${pc.name} (${pc.host})` : pc.host).setDesc(pc.version ? `SKAI ${pc.version}` : 'SKAI')
         .addButton((x) => x.setButtonText(t('mobile.skai.use')).setCta().onClick(async () => { host = pc.host; await save(); }));
     }
     b.setDisabled(false);
@@ -73,7 +73,6 @@ async function render(app, el) {
   }
   new Setting(el).setName(t('mobile.skai.help')).setHeading();
   el.createEl('p', { cls: 'setting-item-description', text: t('mobile.skai.help-text') });
-  el.createEl('pre', { cls: 'skai-help-code', text: 'sudo systemctl edit ollama\n\n[Service]\nEnvironment="OLLAMA_HOST=0.0.0.0"\n\nsudo systemctl restart ollama' });
   el.createEl('p', { cls: 'setting-item-description', text: t('mobile.skai.privacy') });
   el.createEl('p', { cls: 'setting-item-description', text: t('skai.model-note') });
 }

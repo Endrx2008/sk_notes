@@ -7,7 +7,7 @@ Status: adopted on 2026-10-31.
 1. **Speed** on modest hardware (reference box: 1 CPU i3-5005U, 1.7 GB RAM): start
    in about 2 s, search < 100 ms on 10,000 notes, smooth with big vaults.
 2. **SKAI style**: same base technology as the SK apps (Python 3 + Qt 6, Debian
-   packages, `python3 main.py`), same theme file, same Ollama connection.
+   packages, `python3 main.py`), same theme file, same AI engine connection.
 3. **Plugin runtime**: community plugins are CommonJS bundles that expect a browser
    DOM, CodeMirror 6, Moment.js and (desktop plugins) parts of Node/Electron.
 4. **UI map**: the layout in `docs/research/ui-map.md` must be reproducible closely.
@@ -35,7 +35,7 @@ Status: adopted on 2026-10-31.
 │   search.py       query language → SQL/FTS, filters tag/path/property/task          │
 │   links.py        link resolution + rename/move rewriting                            │
 │   history.py      version snapshots (zlib, dedup) and file recovery                  │
-│   ai/ollama.py    REST client (stream, cancel), model choice like skcore             │
+│   ai/engine.py    REST client (stream, cancel), model choice like skcore             │
 │   ai/embeddings.py local vector index (numpy-free, float32 arrays in SQLite)         │
 │   ai/memory.py    interface to future SKAI shared memory (null implementation)      │
 │   plugins.py      install (folder / GitHub release), enable, permissions store      │
@@ -109,7 +109,7 @@ updated cache entry after each save (debounced 300 ms, like autosave).
 - Permissions: `vault-read` (granted), `vault-write` (granted), `fs-outside-vault`,
   `exec` (child processes), `network` (requestUrl to remote hosts), `clipboard`,
   `open-external`. Direct `fetch`/XHR from the page (local services included, except
-  the configured Ollama server) are blocked by a request interceptor unless the
+  the configured AI engine) are blocked by a request interceptor unless the
   "network" permission was granted to at least one enabled plugin (Chromium cannot tell
   which plugin issued a raw fetch – documented).
 - Restricted mode (default on): no community plugin runs until the user turns it off
@@ -125,7 +125,7 @@ updated cache entry after each save (debounced 300 ms, like autosave).
 
 ## SKAI integration
 
-- Host: `ollama_host` in `~/.config/skorpion-suite/settings.json`, default
+- Host: `host` in `~/.config/skorpion-suite/settings.json`, default
   `http://localhost:11434`. Models and the on/off switch: `skai_apps.sk_notes` in the same
   file, written by SKAI Manager and read again on every call (`sk_notes/ai/skai_settings.py`,
   the shared module copied unchanged). Chat model = the chosen one if installed, else the
@@ -138,7 +138,7 @@ updated cache entry after each save (debounced 300 ms, like autosave).
   `embedding` capability (biggest first); `embed_model: "off"` or none installed: vault Q&A
   falls back to BM25 retrieval from the FTS index.
 - All answers stream and can be cancelled; edits are proposed as a diff and applied only
-  on explicit confirmation; offline Ollama → status bar shows "SKAI offline", no dialogs
+  on explicit confirmation; AI engine offline → status bar shows "SKAI offline", no dialogs
   that block work.
 
 ## Theme

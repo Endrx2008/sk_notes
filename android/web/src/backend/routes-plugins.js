@@ -9,7 +9,7 @@ import * as permissions from './permissions.js';
 import { issueToken, route } from './router.js';
 import { roots, state, svc, t } from './state.js';
 import { ApiError, CONFIG_DIR, b64ToText, normpath, textToB64 } from './util.js';
-import { isOllamaUrl } from './ollama.js';
+import { isEngineUrl } from './engine.js';
 
 const ID_RE = /^[a-z0-9][a-z0-9._-]{0,80}$/i;
 const REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
@@ -398,7 +398,7 @@ export function registerPlugins() {
   r('shim.request', async (p, ctx) => {
     const url = String(p.url || '');
     if (!/^https?:\/\/([^/:]+|\[[^\]]+\])/i.test(url)) throw new ApiError('bad-url', url);
-    if (!isOllamaUrl(url)) permissions.require(ctx, 'network', url);
+    if (!isEngineUrl(url)) permissions.require(ctx, 'network', url);
     const headers = {};
     for (const [k, v] of Object.entries(p.headers || {})) if (!['host', 'content-length'].includes(k.toLowerCase())) headers[k] = String(v);
     if (p.contentType) headers['Content-Type'] = String(p.contentType);

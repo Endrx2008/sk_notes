@@ -83,7 +83,7 @@ Description: Markdown notes and knowledge base for Skorpion OS
  sk_notes keeps notes as plain Markdown files in a local folder (a vault):
  internal links and backlinks, graph view, tags, properties, canvas, bases,
  daily notes, templates, full-text search, file history and community plugins,
- with the local SKAI model (Ollama) for summaries and questions about the notes.
+ with the local SKAI model for summaries and questions about the notes.
  Everything stays on the computer.
 CTL
 

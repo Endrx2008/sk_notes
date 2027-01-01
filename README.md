@@ -5,7 +5,7 @@ linked notes, graph, canvas, database views, community plugins, and **SKAI**, th
 of Skorpion OS, all offline. *Italiano: [README.it.md](README.it.md).*
 
 - **Your files, your computer.** A vault is a normal folder of `.md` files. No account, no
-  telemetry. The network is used only for the local SKAI service (Ollama) and for what you ask: Git sync, and the community directories of plugins, themes and templates. sk_notes for Android also asks GitHub, at start, whether a newer release exists (one anonymous request to the public API), and downloads spell-check dictionaries only when you choose a language.
+  telemetry. The network is used only for the local SKAI service and for what you ask: Git sync, and the community directories of plugins, themes and templates. sk_notes for Android also asks GitHub, at start, whether a newer release exists (one anonymous request to the public API), and downloads spell-check dictionaries only when you choose a language.
 - **Familiar.** If you used another Markdown knowledge-base app, panels, menus and shortcuts
   are where you expect them; an existing vault opens as it is, and a wizard offers to import
   its settings (read-only: the original files are never changed).
@@ -130,8 +130,8 @@ community plugins that register a handler for them.
 
 ## SKAI (local AI)
 
-sk_notes connects to Ollama exactly like the other SK apps: the host comes from
-`~/.config/skorpion-suite/settings.json` (`ollama_host`). The models are chosen only in SKAI
+sk_notes connects to the SKAI engine (Colibrì) exactly like the other SK apps: the host comes from
+`~/.config/skorpion-suite/settings.json` (`host`; if missing, `http://localhost:11434`). The models are chosen only in SKAI
 Manager (entry `skai_apps.sk_notes`: on/off, chat model, embedding model; automatic means
 *the installed model with the most parameters*, and the embedding model can be turned off).
 sk_notes has no model setting of its own, only an on/off switch (Settings → SKAI), and reads
@@ -139,7 +139,7 @@ the choice again on every use, so a change in SKAI Manager applies without a res
 SKAI is turned off there, SKAI features do not run and sk_notes shows the "AI unavailable"
 message. Questions about the whole vault use the embedding model if there is one (e.g.
 `all-minilm`, `nomic-embed-text`), otherwise keyword search. At start-up sk_notes registers
-itself in SKAI Manager (the packages also install `/usr/share/skorpion-suite/apps.d/sk_notes.json`). Without Ollama, or without a model, sk_notes works normally: the status bar says "AI
+itself in SKAI Manager (the packages also install `/usr/share/skorpion-suite/apps.d/sk_notes.json`). Without the engine, or without a model, sk_notes works normally: the status bar says "AI
 unavailable" and the SKAI panel shows the same message as every SKAI tool ("AI features are disabled…").
 
 ## Keyboard
