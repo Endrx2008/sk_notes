@@ -69,11 +69,11 @@ sk-notes
 
 ### Android
 
-Dal [repository F-Droid di Skorpion OS](https://endrx2008.github.io/skorpion_os-repo/) (nella pagina c'è il codice QR): in F-Droid,
+Dal [repository F-Droid di Skorpion OS](https://endrx2008.gitlab.io/skorpion_os-fdroid/) (nella pagina c'è il codice QR): in F-Droid,
 Impostazioni → Repository → **+**, aggiungi questo indirizzo, poi cerca `sk_notes`:
 
 ```
-https://endrx2008.github.io/skorpion_os-repo/repo?fingerprint=5B6D946D0ED29DE698F3C7FE6555FDE3E43C8963C0BC2592013255E9284DE410
+https://endrx2008.gitlab.io/skorpion_os-fdroid/repo?fingerprint=5B6D946D0ED29DE698F3C7FE6555FDE3E43C8963C0BC2592013255E9284DE410
 ```
 
 Oppure scarica l'APK dall'[ultima release](https://github.com/Endrx2008/sk_notes/releases/latest).
